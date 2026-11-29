@@ -1,5 +1,7 @@
-﻿using MouseLabAvaloniaDesktop.Models.DTO;
+﻿using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.DTO;
 using MouseLabAvaloniaDesktop.Models.Settings;
+using MouseLabAvaloniaDesktop.Models.Worktop;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -10,6 +12,10 @@ namespace MouseLabAvaloniaDesktop.Services.Implementations;
 [JsonSerializable(typeof(ProjectSnapshot))]
 [JsonSerializable(typeof(UiSettingsDto))]
 [JsonSerializable(typeof(ModelingSettingsDto))]
+[JsonSerializable(typeof(WorktopDto))]
+[JsonSerializable(typeof(NodeDto))]
+[JsonSerializable(typeof(ConnectionDto))]
+[JsonSerializable(typeof(ConnectionKinds))]
 [JsonSourceGenerationOptions(
 WriteIndented = true,                    // красивый вывод
 PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
@@ -22,10 +28,13 @@ internal partial class ProjectJsonContext : JsonSerializerContext
 public class ProjectService
 {
 
-    public ProjectService(UiSettings uiSettings, ModelingSettings modelingSettings)
+    private readonly ModelingEnv _modelingEnv;
+
+    public ProjectService(UiSettings uiSettings, ModelingSettings modelingSettings, ModelingEnv modelingEnv)
     {
         UiSettings = uiSettings;
         ModelingSettings = modelingSettings;
+        _modelingEnv = modelingEnv;
 
         //CurrentFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "snapshot.json");
     }
@@ -47,8 +56,76 @@ public class ProjectService
 
         projectSnapshot.UiSettings = this.UiSettings.ToDto();
         projectSnapshot.ModelingSettings = this.ModelingSettings.ToDto();
+        projectSnapshot.Worktop = CreateWorktopDto();
 
         return projectSnapshot;
+    }
+
+    private WorktopDto CreateWorktopDto()
+    {
+        var dto = new WorktopDto
+        {
+            Resolution = _modelingEnv.Worktop.Width,
+            Seed = _modelingEnv.Seed
+        };
+
+        foreach (WorktopNode node in _modelingEnv.WorktopModel.Nodes)
+        {
+            dto.Nodes.Add(new NodeDto
+            {
+                Id = node.Id,
+                X = node.X,
+                Y = node.Y,
+                Label = node.Label
+            });
+        }
+
+        foreach (WorktopConnection connection in _modelingEnv.WorktopModel.Connections)
+        {
+            dto.Connections.Add(new ConnectionDto
+            {
+                SourceId = connection.SourceId,
+                TargetId = connection.TargetId,
+                Kind = connection.Kind,
+                Curvature = connection.Curvature,
+                HasManualControlPoints = connection.HasManualControlPoints,
+                Control1X = connection.Control1.X,
+                Control1Y = connection.Control1.Y,
+                Control2X = connection.Control2.X,
+                Control2Y = connection.Control2.Y
+            });
+        }
+
+        return dto;
+    }
+
+    private void ApplyWorktopDto(WorktopDto? dto)
+    {
+        WorktopModel model = _modelingEnv.WorktopModel;
+        model.Clear();
+
+        if (dto is not null)
+        {
+            foreach (NodeDto node in dto.Nodes)
+                model.RestoreNode(new WorktopNode(node.Id, node.X, node.Y, node.Label));
+
+            foreach (ConnectionDto connection in dto.Connections)
+            {
+                model.RestoreConnection(new WorktopConnection(connection.SourceId, connection.TargetId)
+                {
+                    Kind = connection.Kind,
+                    Curvature = connection.Curvature,
+                    HasManualControlPoints = connection.HasManualControlPoints,
+                    Control1 = new PointD(connection.Control1X, connection.Control1Y),
+                    Control2 = new PointD(connection.Control2X, connection.Control2Y)
+                });
+            }
+        }
+
+        _modelingEnv.GenerateNewWorktop(
+            dto?.Resolution ?? ModelingSettings.WorktopResolution,
+            dto?.Seed);
+        _modelingEnv.RaiseWorktopModelChanged();
     }
 
     public void Save()
@@ -76,7 +153,7 @@ public class ProjectService
         if (!File.Exists(filePath))
             throw new Exception("File doesn't exist");
 
-        string json = File.ReadAllText(filePath); 
+        string json = File.ReadAllText(filePath);
         ProjectSnapshot? dto = JsonSerializer.Deserialize(json, ProjectJsonContext.Default.ProjectSnapshot);
 
         IsLoading = true;
@@ -87,6 +164,7 @@ public class ProjectService
             this.ModelingSettings.LoadDto(dto.ModelingSettings ?? new ModelingSettingsDto());
         }
 
+        ApplyWorktopDto(dto?.Worktop);
 
         this.ModelingSettings.ValidateProperties();
 
@@ -96,39 +174,4 @@ public class ProjectService
 
         ProjectLoaded?.Invoke(this, EventArgs.Empty);
     }
-
-    /*
-    private static ProjectSnapshot LoadFromDisk(string filePath)
-    {
-        if (!File.Exists(filePath))
-            return new ProjectSnapshot();
-
-        try
-        {
-            string json = File.ReadAllText(filePath);
-
-            return JsonSerializer.Deserialize<ProjectSnapshot>(json, AppSettingsJsonContext.Default.AppSnapshot) ?? new ProjectSnapshot();
-        }
-        catch (JsonException)
-        {
-            return new ProjectSnapshot();
-        }
-    }
-
-    public ProjectSnapshot CreateClone()
-    {
-        // Самый надёжный deep-clone для POCO:
-        // сериализация → десериализация.
-        // Для маленького объекта настроек это мгновенно.
-        string json = JsonSerializer.Serialize(Current, AppSettingsJsonContext.Default.AppSnapshot);
-        return JsonSerializer.Deserialize<ProjectSnapshot>(json, AppSettingsJsonContext.Default.AppSnapshot)!;
-    }
-
-    public void ApplyAndSave(ProjectSnapshot clone)
-    {
-        Current.CopyFrom(clone);
-        SaveToDisk();
-    }
-
-    */
 }

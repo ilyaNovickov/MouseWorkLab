@@ -1,5 +1,6 @@
 ﻿using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Settings;
+using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Abstractions;
 using System;
 using System.Collections.Generic;
@@ -15,11 +16,14 @@ namespace MouseLabAvaloniaDesktop.Services.Implementations
         public ModelingEnv(IMatrixRandomizer matrixRandomizer)
         {
             _worktop = new Matrix(ModelingSettings.DefaultWorktopResolution, ModelingSettings.DefaultWorktopResolution);
-            //_worktop = new Matrix(512, 512);
             _matrixRandomizer = matrixRandomizer;
         }
 
         public IReadOnlyMatrix Worktop { get => _worktop; }
+
+        public WorktopModel WorktopModel { get; } = new();
+
+        public event EventHandler? WorktopModelChanged;
 
         public int? Seed { get; private set; }
 
@@ -36,6 +40,9 @@ namespace MouseLabAvaloniaDesktop.Services.Implementations
 
             _matrixRandomizer.Randomize(_worktop.SpanBytes, Seed.Value);
         }
+
+        public void RaiseWorktopModelChanged() =>
+            WorktopModelChanged?.Invoke(this, EventArgs.Empty);
 
 
     }

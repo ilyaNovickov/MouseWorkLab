@@ -117,8 +117,9 @@ public class AppServices : IDisposable, IServiceProvider
         {
             var modelingSettings = sp.GetRequiredService<ModelingSettings>();
             var uiSettings = sp.GetRequiredService<UiSettings>();
+            var modelingEnv = sp.GetRequiredService<ModelingEnv>();
 
-            return new ProjectService(uiSettings, modelingSettings);
+            return new ProjectService(uiSettings, modelingSettings, modelingEnv);
         });
 
         services.AddSingleton<ProjectFileService>();

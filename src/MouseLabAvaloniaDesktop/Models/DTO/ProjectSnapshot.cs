@@ -8,6 +8,8 @@ namespace MouseLabAvaloniaDesktop.Models.DTO
     {
         public UiSettingsDto? UiSettings { get; set; }
 
-        public ModelingSettingsDto? ModelingSettings { get; set; } 
+        public ModelingSettingsDto? ModelingSettings { get; set; }
+
+        public WorktopDto? Worktop { get; set; }
     }
 }

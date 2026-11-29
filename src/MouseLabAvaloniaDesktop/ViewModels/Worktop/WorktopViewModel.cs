@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Settings;
+using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using ProTranslate;
 using System;
@@ -27,6 +28,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
         private readonly ModelingEnv _modelingEnv;
         private readonly ModelingSettings _modelingSettings;
         private readonly List<ConnectionKindOption> connectionKindOptions;
+        private bool _isRebuilding;
 
         public WorktopViewModel(
             ITranslationService translation,
@@ -44,6 +46,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             ];
 
             _nodes.CollectionChanged += Nodes_CollectionChanged;
+            _modelingEnv.WorktopModelChanged += ModelingEnv_WorktopModelChanged;
 
             _modelingSettings.PropertyChanged += _modelingSettings_PropertyChanged;
 
@@ -167,6 +170,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
                     return;
 
                 SelectedConnection.Kind = value.Kind;
+                _modelingEnv.WorktopModel.SetConnectionKind(SelectedConnection.Source.Id, value.Kind);
                 OnPropertyChanged();
             }
         }
@@ -193,6 +197,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             AvailableResolution = _modelingEnv.Worktop.Width + (2 * diff);
             WorktopPosition = diff;
 
+            RefreshNodePositions();
             OnPropertyChanged(nameof(Worktop));
             WorktopChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -259,6 +264,11 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
                 && _modelingEnv.Worktop.Width == _modelingSettings.WorktopResolution;
         }
 
+        private void ModelingEnv_WorktopModelChanged(object? sender, EventArgs e)
+        {
+            OnWorktopChanged();
+            RebuildFromModel();
+        }
 
         #endregion
 
@@ -274,9 +284,14 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             if (Nodes.Count >= MaxNodes)
                 return;
 
-            NodeViewModel nodeViewModel = new(point.X - (NodeViewModel.DefaultSize / 2) + 1,
-                        point.Y - (NodeViewModel.DefaultSize / 2) + 1,
-                        Nodes.Count.ToString())
+            int centerX = point.X - WorktopPosition;
+            int centerY = point.Y - WorktopPosition;
+            WorktopNode node = _modelingEnv.WorktopModel.AddNode(centerX, centerY, Nodes.Count.ToString());
+
+            NodeViewModel nodeViewModel = new(node.Id,
+                        centerX + WorktopPosition - (NodeViewModel.DefaultSize / 2),
+                        centerY + WorktopPosition - (NodeViewModel.DefaultSize / 2),
+                        node.Label)
             {
                 CanInteract = WorkspaceMode == WorkspaceMode.SelectAndMove,
                 CanDelete = WorkspaceMode == WorkspaceMode.Delete
@@ -290,26 +305,9 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             if (WorkspaceMode != WorkspaceMode.Delete || !Nodes.Contains(node))
                 return;
 
-            ConnectionViewModel? incoming = Connections.FirstOrDefault(c => c.Target == node);
-            ConnectionViewModel? outgoing = Connections.FirstOrDefault(c => c.Source == node);
-
-            if (SelectedNode == node
-                || (incoming is not null && SelectedConnection == incoming)
-                || (outgoing is not null && SelectedConnection == outgoing))
-            {
-                ClearSelection();
-            }
-
-            RemoveConnection(incoming);
-            RemoveConnection(outgoing);
-
-            _nodes.Remove(node);
-
-            if (incoming is not null && outgoing is not null)
-                AddConnection(incoming.Source, outgoing.Target);
-
-            for (int i = 0; i < _nodes.Count; i++)
-                _nodes[i].Label = i.ToString();
+            ClearSelection();
+            _modelingEnv.WorktopModel.RemoveNode(node.Id);
+            RebuildFromModel();
         }
 
         public void MoveNodeFromOrigin(NodeViewModel node, int originX, int originY, Vector offset)
@@ -319,6 +317,11 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
 
             node.X = originX + (int)Math.Round(offset.X);
             node.Y = originY + (int)Math.Round(offset.Y);
+
+            _modelingEnv.WorktopModel.MoveNode(
+                node.Id,
+                node.X - WorktopPosition + (node.Width / 2),
+                node.Y - WorktopPosition + (node.Height / 2));
         }
 
         public void SelectNode(NodeViewModel node)
@@ -337,6 +340,9 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
 
         private void Nodes_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
+            if (_isRebuilding)
+                return;
+
             switch (e.Action)
             {
                 case NotifyCollectionChangedAction.Add:
@@ -344,7 +350,9 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
                     {
                         if (e.NewItems[0] is NodeViewModel nodeVM && _nodes.Count != 1)
                         {
-                            AddConnection(_nodes[^2], nodeVM);
+                            NodeViewModel source = _nodes[^2];
+                            AddConnection(source, nodeVM);
+                            _modelingEnv.WorktopModel.Connect(source.Id, nodeVM.Id);
                         }
                     }
                     break;
@@ -356,6 +364,78 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
                     break;
                 case NotifyCollectionChangedAction.Reset:
                     break;
+            }
+        }
+
+        private void RebuildFromModel()
+        {
+            _isRebuilding = true;
+            try
+            {
+                ClearSelection();
+
+                foreach (ConnectionViewModel connection in _connections.ToArray())
+                    RemoveConnection(connection);
+
+                _nodes.Clear();
+
+                var map = new Dictionary<Guid, NodeViewModel>();
+                foreach (WorktopNode node in _modelingEnv.WorktopModel.Nodes)
+                {
+                    var viewModel = new NodeViewModel(
+                        node.Id,
+                        node.X + WorktopPosition - (NodeViewModel.DefaultSize / 2),
+                        node.Y + WorktopPosition - (NodeViewModel.DefaultSize / 2),
+                        node.Label)
+                    {
+                        CanInteract = WorkspaceMode == WorkspaceMode.SelectAndMove,
+                        CanDelete = WorkspaceMode == WorkspaceMode.Delete
+                    };
+                    map.Add(node.Id, viewModel);
+                    _nodes.Add(viewModel);
+                }
+
+                foreach (WorktopConnection link in _modelingEnv.WorktopModel.Connections)
+                {
+                    if (!map.TryGetValue(link.SourceId, out NodeViewModel? source)
+                        || !map.TryGetValue(link.TargetId, out NodeViewModel? target))
+                        continue;
+
+                    var connection = new ConnectionViewModel(source, target)
+                    {
+                        Kind = link.Kind,
+                        Curvature = link.Curvature,
+                        CanInteract = WorkspaceMode == WorkspaceMode.SelectAndMove,
+                        CanDelete = WorkspaceMode == WorkspaceMode.Delete
+                    };
+
+                    if (link.HasManualControlPoints && link.Kind == ConnectionKinds.Curved)
+                    {
+                        connection.SetControlPoint(0, new PointD(
+                            link.Control1.X + WorktopPosition, link.Control1.Y + WorktopPosition));
+                        connection.SetControlPoint(1, new PointD(
+                            link.Control2.X + WorktopPosition, link.Control2.Y + WorktopPosition));
+                    }
+
+                    _connections.Add(connection);
+                }
+            }
+            finally
+            {
+                _isRebuilding = false;
+            }
+        }
+
+        private void RefreshNodePositions()
+        {
+            foreach (NodeViewModel node in _nodes)
+            {
+                WorktopNode? modelNode = _modelingEnv.WorktopModel.FindNode(node.Id);
+                if (modelNode is null)
+                    continue;
+
+                node.X = modelNode.X + WorktopPosition - (node.Width / 2);
+                node.Y = modelNode.Y + WorktopPosition - (node.Height / 2);
             }
         }
 
@@ -405,6 +485,9 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
                 return;
 
             connection.SetControlPoint(index, point);
+
+            var imagePoint = new PointD(point.X - WorktopPosition, point.Y - WorktopPosition);
+            _modelingEnv.WorktopModel.SetControlPoint(connection.Source.Id, index, imagePoint);
         }
 
         private void ClearConnectionSelection()
@@ -432,6 +515,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
         {
             if (disposing)
             {
+                _modelingEnv.WorktopModelChanged -= ModelingEnv_WorktopModelChanged;
                 foreach (ConnectionKindOption option in connectionKindOptions)
                     option.Dispose();
             }

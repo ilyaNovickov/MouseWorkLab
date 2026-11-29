@@ -23,9 +23,13 @@ public partial class NodeViewModel : ViewModelBase
 
     }
 
-    public NodeViewModel(int x, int y, string label)
+    public NodeViewModel(int x, int y, string label) : this(Guid.NewGuid(), x, y, label)
     {
-        Id = Guid.NewGuid();
+    }
+
+    public NodeViewModel(Guid id, int x, int y, string label)
+    {
+        Id = id;
         Label = label;
         X = x;
         Y = y;

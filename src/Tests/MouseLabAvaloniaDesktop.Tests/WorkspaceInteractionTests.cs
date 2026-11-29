@@ -1,11 +1,13 @@
 using System;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls.PanAndZoom;
 using MouseLabAvaloniaDesktop.Converters;
 using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Settings;
+using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
@@ -19,6 +21,12 @@ public class WorkspaceInteractionTests
 {
     private static WorktopViewModel CreateViewModel() =>
         new(new FakeTranslationService(), new ModelingEnv(new MatrixRandomizer()), new ModelingSettings());
+
+    private static WorktopViewModel CreateViewModel(out ModelingEnv env)
+    {
+        env = new ModelingEnv(new MatrixRandomizer());
+        return new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+    }
 
     [Fact]
     public void DefaultModeIsAdd()
@@ -542,8 +550,8 @@ public class WorkspaceInteractionTests
 
         Assert.Equal(2, vm.Nodes.Count);
         var link = Assert.Single(vm.Connections);
-        Assert.Same(first, link.Source);
-        Assert.Same(second, link.Target);
+        Assert.Equal(first.Id, link.Source.Id);
+        Assert.Equal(second.Id, link.Target.Id);
     }
 
     [Fact]
@@ -560,8 +568,8 @@ public class WorkspaceInteractionTests
 
         Assert.Equal(2, vm.Nodes.Count);
         var link = Assert.Single(vm.Connections);
-        Assert.Same(second, link.Source);
-        Assert.Same(third, link.Target);
+        Assert.Equal(second.Id, link.Source.Id);
+        Assert.Equal(third.Id, link.Target.Id);
     }
 
     [Fact]
@@ -578,11 +586,11 @@ public class WorkspaceInteractionTests
 
         Assert.Equal(2, vm.Nodes.Count);
         var link = Assert.Single(vm.Connections);
-        Assert.Same(first, link.Source);
-        Assert.Same(third, link.Target);
+        Assert.Equal(first.Id, link.Source.Id);
+        Assert.Equal(third.Id, link.Target.Id);
         Assert.Equal(ConnectionKinds.Straight, link.Kind);
-        Assert.Equal("0", first.Label);
-        Assert.Equal("1", third.Label);
+        Assert.Equal("0", vm.Nodes.ElementAt(0).Label);
+        Assert.Equal("1", vm.Nodes.ElementAt(1).Label);
     }
 
     [Fact]
@@ -640,7 +648,7 @@ public class WorkspaceInteractionTests
 
         Assert.Equal("2", vm.Nodes.ElementAt(2).Label);
         Assert.Equal(2, vm.Connections.Count);
-        Assert.Same(third, vm.Connections.ElementAt(1).Source);
+        Assert.Equal(third.Id, vm.Connections.ElementAt(1).Source.Id);
     }
 
     private static void AddChain(WorktopViewModel vm, int count)
@@ -715,5 +723,95 @@ public class WorkspaceInteractionTests
     {
         Assert.Equal(2d, ArrowBackGeometryConverter.GetOutline("2"));
         Assert.Equal(1.5d, ArrowBackGeometryConverter.GetOutline(null));
+    }
+
+    [Fact]
+    public void DomainModelRewiresChainOnMiddleRemoval()
+    {
+        var model = new WorktopModel();
+        WorktopNode first = model.AddNode(10, 20, "0");
+        WorktopNode middle = model.AddNode(60, 20, "1");
+        WorktopNode last = model.AddNode(110, 20, "2");
+        model.Connect(first.Id, middle.Id);
+        model.Connect(middle.Id, last.Id);
+
+        model.RemoveNode(middle.Id);
+
+        Assert.Equal(2, model.Nodes.Count);
+        WorktopConnection link = Assert.Single(model.Connections);
+        Assert.Equal(first.Id, link.SourceId);
+        Assert.Equal(last.Id, link.TargetId);
+    }
+
+    [Fact]
+    public void ProjectRoundTripsWorktopModel()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"mouselab-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.Create(path).Close();
+            var env = new ModelingEnv(new MatrixRandomizer());
+            var service = new ProjectService(new UiSettings(), new ModelingSettings(), env);
+            WorktopNode first = env.WorktopModel.AddNode(10, 20, "0");
+            WorktopNode last = env.WorktopModel.AddNode(110, 120, "1");
+            env.WorktopModel.Connect(first.Id, last.Id);
+            env.WorktopModel.SetConnectionKind(first.Id, ConnectionKinds.Curved);
+            env.WorktopModel.SetControlPoint(first.Id, 0, new PointD(50, 60));
+            env.GenerateNewWorktop(512, 42);
+
+            service.SaveTo(path);
+
+            var loadedEnv = new ModelingEnv(new MatrixRandomizer());
+            var loadedService = new ProjectService(new UiSettings(), new ModelingSettings(), loadedEnv);
+            loadedService.Load(path);
+
+            Assert.Equal(42, loadedEnv.Seed);
+            Assert.Equal(512, loadedEnv.Worktop.Width);
+            Assert.Equal(2, loadedEnv.WorktopModel.Nodes.Count);
+            WorktopConnection link = Assert.Single(loadedEnv.WorktopModel.Connections);
+            Assert.Equal(ConnectionKinds.Curved, link.Kind);
+            Assert.True(link.HasManualControlPoints);
+            Assert.Equal(50d, link.Control1.X);
+        }
+        finally
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void ViewModelMirrorsDomainOnEdits()
+    {
+        using WorktopViewModel vm = CreateViewModel(out ModelingEnv env);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        vm.OnCanvasPressed(new ModelsPoint(160, 110));
+
+        Assert.Equal(2, env.WorktopModel.Nodes.Count);
+        Assert.Single(env.WorktopModel.Connections);
+
+        int initialCenterX = env.WorktopModel.Nodes.ElementAt(0).X;
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        NodeViewModel node = vm.Nodes.ElementAt(0);
+        vm.MoveNodeFromOrigin(node, node.X, node.Y, new Vector(5, 0));
+
+        Assert.Equal(initialCenterX + 5, env.WorktopModel.Nodes.ElementAt(0).X);
+    }
+
+    [Fact]
+    public void ModelChangeRebuildsViewModel()
+    {
+        using WorktopViewModel vm = CreateViewModel(out ModelingEnv env);
+        WorktopNode first = env.WorktopModel.AddNode(10, 20, "0");
+        WorktopNode last = env.WorktopModel.AddNode(60, 20, "1");
+        env.WorktopModel.Connect(first.Id, last.Id);
+
+        env.RaiseWorktopModelChanged();
+
+        Assert.Equal(2, vm.Nodes.Count);
+        Assert.Single(vm.Connections);
+        Assert.Equal(first.Id, vm.Nodes.ElementAt(0).Id);
+        Assert.Equal(10 + vm.WorktopPosition - 4, vm.Nodes.ElementAt(0).X);
     }
 }
