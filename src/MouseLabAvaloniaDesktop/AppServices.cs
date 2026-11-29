@@ -110,7 +110,8 @@ public class AppServices : IDisposable, IServiceProvider
         // пересмотреть
         //services.AddSingleton<FileDialogService>(sp => new FileDialogService(
         //    (Application.Current!.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)!.MainWindow!));
-        services.AddSingleton<DockFactory>(sp => new DockFactory(sp));
+        services.AddSingleton<DockFactory>(sp =>
+            new DockFactory(sp, sp.GetRequiredService<ITranslationService>()));
 
         services.AddSingleton<FileDialogService>();
 

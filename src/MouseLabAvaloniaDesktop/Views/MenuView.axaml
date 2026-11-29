@@ -19,6 +19,8 @@
                           Command="{Binding LoadProjectCommand}"/>
             </MenuItem>
             <MenuItem Header="{Binding Strings.MainWindowView}">
+                <MenuItem Header="{Binding Strings.MainWindowOpenWorktop}"
+                          Command="{Binding OpenWorktopCommand}" />
                 <MenuItem Header="{Binding Strings.MainWindowSettings}"
                           Command="{Binding ShowSettingsCommand}" />
             </MenuItem>

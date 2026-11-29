@@ -25,8 +25,16 @@
   "MainWindow": {
     "Title": "MouseLab",
     "View": "View",
+    "OpenWorktop": "Open worktop",
 
     "Settings": "Settings"
+  },
+
+  "Dock": {
+    "WorktopTitle": "Worktop",
+    "ToolsRightTitle": "Right tools",
+    "DocumentsTitle": "Documents",
+    "EmptyContent": "No open documents"
   },
 
   "WelcomeWindow": {

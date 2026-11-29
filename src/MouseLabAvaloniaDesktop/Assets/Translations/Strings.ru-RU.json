@@ -22,8 +22,16 @@
   "MainWindow": {
     "Title": "MouseLab Russian Edition",
     "View": "Вид",
+    "OpenWorktop": "Открыть рабочую поверхность",
 
     "Settings": "Настройки"
+  },
+
+  "Dock": {
+    "WorktopTitle": "Рабочая поверхность",
+    "ToolsRightTitle": "Инструменты Правый",
+    "DocumentsTitle": "Документы",
+    "EmptyContent": "Нет открытых документов"
   },
 
   "WelcomeWindow": {

@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Services.Abstractions;
 using MouseLabAvaloniaDesktop.Services.Implementations;
+using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 using ProTranslate;
+using System;
 using System.Threading.Tasks;
 
 namespace MouseLabAvaloniaDesktop.ViewModels
@@ -10,14 +12,21 @@ namespace MouseLabAvaloniaDesktop.ViewModels
     {
         private readonly IDialogService _dialogService;
         private readonly ProjectFileService _projectFileService;
+        private readonly DockFactory _dockFactory;
 
         public MenuViewModel(ITranslationService translation,
             IDialogService dialogService,
-            ProjectFileService projectFileService) : base(translation)
+            ProjectFileService projectFileService,
+            DockFactory dockFactory) : base(translation)
         {
             _dialogService = dialogService;
             _projectFileService = projectFileService;
+            _dockFactory = dockFactory;
+            _dockFactory.WorktopOpenChanged += DockFactory_WorktopOpenChanged;
         }
+
+        private void DockFactory_WorktopOpenChanged(object? sender, EventArgs e) =>
+            OpenWorktopCommand.NotifyCanExecuteChanged();
 
         [RelayCommand]
         private Task CreateProject() =>
@@ -36,5 +45,18 @@ namespace MouseLabAvaloniaDesktop.ViewModels
 
         [RelayCommand]
         private void ShowSettings() => _dialogService.Show<SettingsWindowViewModel>();
+
+        [RelayCommand(CanExecute = nameof(CanOpenWorktop))]
+        private void OpenWorktop() => _dockFactory.OpenWorktop();
+
+        private bool CanOpenWorktop() => !_dockFactory.IsWorktopOpen;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                _dockFactory.WorktopOpenChanged -= DockFactory_WorktopOpenChanged;
+
+            base.Dispose(disposing);
+        }
     }
 }
