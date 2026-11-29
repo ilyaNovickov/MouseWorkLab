@@ -905,4 +905,41 @@ public class WorkspaceInteractionTests
         Assert.Equal(8d, link.Control2.Y);
         Assert.False(tool.HasChanges);
     }
+
+    [Fact]
+    public void NodePropertiesToolFollowsExternalPositionChanges()
+    {
+        using WorktopViewModel vm = CreateViewModel();
+        using var tool = new NodePropertiesViewModel(new FakeTranslationService(), vm);
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(vm.Nodes.ElementAt(0));
+        string initialX = tool.XText!;
+
+        vm.SetNodeCenter(vm.Nodes.ElementAt(0), 40, 8);
+
+        Assert.NotEqual(initialX, tool.XText);
+        Assert.Equal("40", tool.XText);
+
+        tool.XText = "99";
+        vm.SetNodeCenter(vm.Nodes.ElementAt(0), 50, 8);
+
+        Assert.Equal("99", tool.XText);
+        Assert.True(tool.HasChanges);
+    }
+
+    [Fact]
+    public void ConnectionPropertiesToolFollowsExternalKindChange()
+    {
+        using WorktopViewModel vm = CreateViewModel();
+        using var tool = new ConnectionPropertiesViewModel(new FakeTranslationService(), vm);
+        AddChain(vm, 2);
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectConnection(vm.Connections.ElementAt(0));
+        Assert.Equal(ConnectionKinds.Straight, tool.Kind);
+
+        vm.Connections.ElementAt(0).Kind = ConnectionKinds.Curved;
+
+        Assert.Equal(ConnectionKinds.Curved, tool.Kind);
+    }
 }

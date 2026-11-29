@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Models;
@@ -11,11 +12,13 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
 {
     private ConnectionViewModel? _current;
+    private ConnectionViewModel? _observed;
     private ConnectionKinds _kind;
     private string? _control1XText;
     private string? _control1YText;
     private string? _control2XText;
     private string? _control2YText;
+    private bool _dirty;
     private bool _loading;
 
     public ConnectionPropertiesViewModel(ITranslationService translation, WorktopViewModel worktop)
@@ -100,7 +103,8 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
     {
         get
         {
-            if (_current is null || HasErrors || !TryGetDraft(out PointD first, out PointD second))
+            if (_current is null || !_dirty || HasErrors
+                || !TryGetDraft(out PointD first, out PointD second))
                 return false;
 
             GetCurrentPoints(out PointD currentFirst, out PointD currentSecond);
@@ -112,8 +116,28 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
 
     protected override void OnWorktopPropertyChanged(string? propertyName)
     {
-        if (propertyName == nameof(WorktopViewModel.SelectedConnection))
+        if (propertyName == nameof(WorktopViewModel.SelectedConnection)
+            || propertyName == nameof(WorktopViewModel.WorktopPosition))
             Load();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && _observed is not null)
+            _observed.PropertyChanged -= Observed_PropertyChanged;
+
+        base.Dispose(disposing);
+    }
+
+    private void Observed_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ConnectionViewModel.Kind)
+            or nameof(ConnectionViewModel.Control1)
+            or nameof(ConnectionViewModel.Control2)
+            && !_dirty)
+        {
+            Load();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]
@@ -131,7 +155,16 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
     private void Load()
     {
         _loading = true;
+        _dirty = false;
+
+        if (_observed is not null)
+            _observed.PropertyChanged -= Observed_PropertyChanged;
+
         _current = Worktop.SelectedConnection;
+        _observed = _current;
+
+        if (_observed is not null)
+            _observed.PropertyChanged += Observed_PropertyChanged;
 
         if (_current is null)
         {
@@ -169,6 +202,7 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
         if (_loading)
             return;
 
+        _dirty = true;
         OnPropertyChanged(nameof(HasControl1XError));
         OnPropertyChanged(nameof(HasControl1YError));
         OnPropertyChanged(nameof(HasControl2XError));

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
@@ -8,8 +9,10 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 public partial class NodePropertiesViewModel : WorktopToolViewModel
 {
     private NodeViewModel? _current;
+    private NodeViewModel? _observed;
     private string? _xText;
     private string? _yText;
+    private bool _dirty;
     private bool _loading;
 
     public NodePropertiesViewModel(ITranslationService translation, WorktopViewModel worktop)
@@ -50,7 +53,8 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
     {
         get
         {
-            if (_current is null || HasErrors || !TryParse(XText, out int x) || !TryParse(YText, out int y))
+            if (_current is null || !_dirty || HasErrors
+                || !TryParse(XText, out int x) || !TryParse(YText, out int y))
                 return false;
 
             GetCurrentCenter(out int currentX, out int currentY);
@@ -60,8 +64,26 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
 
     protected override void OnWorktopPropertyChanged(string? propertyName)
     {
-        if (propertyName == nameof(WorktopViewModel.SelectedNode))
+        if (propertyName == nameof(WorktopViewModel.SelectedNode)
+            || propertyName == nameof(WorktopViewModel.WorktopPosition))
             Load();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && _observed is not null)
+            _observed.PropertyChanged -= Observed_PropertyChanged;
+
+        base.Dispose(disposing);
+    }
+
+    private void Observed_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(NodeViewModel.X) or nameof(NodeViewModel.Y)
+            && !_dirty)
+        {
+            Load();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]
@@ -79,7 +101,16 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
     private void Load()
     {
         _loading = true;
+        _dirty = false;
+
+        if (_observed is not null)
+            _observed.PropertyChanged -= Observed_PropertyChanged;
+
         _current = Worktop.SelectedNode;
+        _observed = _current;
+
+        if (_observed is not null)
+            _observed.PropertyChanged += Observed_PropertyChanged;
 
         if (_current is null)
         {
@@ -107,6 +138,7 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
         if (_loading)
             return;
 
+        _dirty = true;
         OnPropertyChanged(nameof(HasXError));
         OnPropertyChanged(nameof(HasYError));
         OnPropertyChanged(nameof(HasErrors));

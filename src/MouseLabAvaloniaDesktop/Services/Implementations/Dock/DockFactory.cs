@@ -1,10 +1,12 @@
 using System;
-using System.Collections.Specialized;
+using System.Collections.Generic;
 using System.ComponentModel;
+using Dock.Avalonia.Controls;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Model.Mvvm;
 using Dock.Model.Mvvm.Controls;
+using Dock.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
@@ -102,7 +104,6 @@ public class DockFactory : Factory, IDisposable
     public override IRootDock CreateLayout()
     {
         Document doc = CreateWorktopDocument();
-
         WorktopViewModel worktop = _worktopContext!;
 
         _nodeListTool = CreateTool("NodeList", _nodeListTitle.Value,
@@ -114,95 +115,62 @@ public class DockFactory : Factory, IDisposable
         _connectionPropertiesTool = CreateTool("ConnectionProperties", _connectionPropertiesTitle.Value,
             new ConnectionPropertiesViewModel(_translation, worktop));
 
-        /*
-                _toolDockRight = CreateToolDock();
-                _toolDockRight.Id = "ToolDockRight";
-                _toolDockRight.Title = _toolsRightTitle.Value;
-                _toolDockRight.IsCollapsable = false;
-                _toolDockRight.VisibleDockables = CreateList<IDockable>(
-                    _nodeListTool, _connectionListTool, _nodePropertiesTool, _connectionPropertiesTool);
-                _toolDockRight.ActiveDockable = _nodeListTool;
-
-
-                _documentDock = CreateDocumentDock();
-                _documentDock.Id = "Documents";
-                _documentDock.Title = _documentsTitle.Value;
-                _documentDock.IsCollapsable = false;
-                _documentDock.CanCreateDocument = false;
-                _documentDock.EmptyContent = _emptyContent.Value;
-                _documentDock.ActiveDockable = doc;
-                _documentDock.VisibleDockables = CreateList<IDockable>(doc);
-
-                _rootDock = CreateRootDock();
-                _rootDock.Id = "Root";
-                _rootDock.IsCollapsable = false;
-                _rootDock.ActiveDockable = _documentDock;
-                _rootDock.DefaultDockable = _documentDock;
-                _rootDock.VisibleDockables = CreateList<IDockable>(_documentDock, new ProportionalDockSplitter(), _toolDockRight);
-
-                WorktopOpenChanged?.Invoke(this, EventArgs.Empty);
-
-                return _rootDock;
-                */
-
         _documentDock = new DocumentDock
         {
-            Id = "Files",
-            Title = "Files",
+            Id = "Documents",
+            Title = _documentsTitle.Value,
             IsCollapsable = false,
             Proportion = double.NaN,
             ActiveDockable = doc,
-            VisibleDockables = CreateList<IDockable>
-            (
-                doc
-            ),
-            CanCreateDocument = true,
+            VisibleDockables = CreateList<IDockable>(doc),
+            CanCreateDocument = false
         };
 
         var tools = new ProportionalDock
         {
             Proportion = 0.2,
             Orientation = Orientation.Vertical,
-            VisibleDockables = CreateList<IDockable>
-            (
-                (_toolDockRight = new ToolDock
+            VisibleDockables = CreateList<IDockable>(
+                _toolDockRight = new ToolDock
                 {
+                    Id = "ToolDockRight",
+                    Title = _toolsRightTitle.Value,
                     ActiveDockable = _nodeListTool,
-                    VisibleDockables = CreateList<IDockable>
-                    (
-                        _nodeListTool, _connectionListTool, _nodePropertiesTool, _connectionPropertiesTool
-                    ),
+                    VisibleDockables = CreateList<IDockable>(
+                        _nodeListTool, _connectionListTool,
+                        _nodePropertiesTool, _connectionPropertiesTool),
                     Alignment = Alignment.Right,
-                    GripMode = GripMode.Visible
+                    GripMode = GripMode.Visible,
+                    IsCollapsable = false
                 })
-            )
         };
 
         var windowLayout = CreateRootDock();
+        windowLayout.Id = "Home";
         windowLayout.Title = "Default";
+
         var windowLayoutContent = new ProportionalDock
         {
             Orientation = Orientation.Horizontal,
             IsCollapsable = false,
-            VisibleDockables = CreateList<IDockable>
-            (
-                _documentDock,
-                new ProportionalDockSplitter(),
-                tools
-            )
+            VisibleDockables = CreateList<IDockable>(
+                _documentDock, new ProportionalDockSplitter(), tools)
         };
+
         windowLayout.IsCollapsable = false;
         windowLayout.VisibleDockables = CreateList<IDockable>(windowLayoutContent);
         windowLayout.ActiveDockable = windowLayoutContent;
 
         var rootDock = CreateRootDock();
-
+        rootDock.Id = "Root";
         rootDock.IsCollapsable = false;
         rootDock.VisibleDockables = CreateList<IDockable>(windowLayout);
         rootDock.ActiveDockable = windowLayout;
         rootDock.DefaultDockable = windowLayout;
 
         _rootDock = rootDock;
+
+        WorktopOpenChanged?.Invoke(this, EventArgs.Empty);
 
         return rootDock;
     }
@@ -222,6 +190,33 @@ public class DockFactory : Factory, IDisposable
 
     public override void InitLayout(IDockable layout)
     {
+        ContextLocator = new Dictionary<string, Func<object?>>
+        {
+            ["Home"] = () => layout,
+            ["NodeList"] = () => layout,
+            ["ConnectionList"] = () => layout,
+            ["NodeProperties"] = () => layout,
+            ["ConnectionProperties"] = () => layout
+        };
+
+        DockableLocator = new Dictionary<string, Func<IDockable?>>
+        {
+            ["Root"] = () => _rootDock,
+            ["Documents"] = () => _documentDock,
+            ["ToolDockRight"] = () => _toolDockRight,
+            ["NodeList"] = () => _nodeListTool,
+            ["ConnectionList"] = () => _connectionListTool,
+            ["NodeProperties"] = () => _nodePropertiesTool,
+            ["ConnectionProperties"] = () => _connectionPropertiesTool
+        };
+
+        HostWindowLocator = new Dictionary<string, Func<IHostWindow?>>
+        {
+            [nameof(IDockWindow)] = () => DockSettings.UseManagedWindows
+                ? new ManagedHostWindow()
+                : new HostWindow()
+        };
+
         base.InitLayout(layout);
     }
 
