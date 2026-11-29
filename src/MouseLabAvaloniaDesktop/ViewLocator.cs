@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Dock.Model.Core;
 using MouseLabAvaloniaDesktop.ViewModels;
+using MouseLabAvaloniaDesktop.ViewModels.Worktop;
+using MouseLabAvaloniaDesktop.Views;
 using StaticViewLocator;
 
 namespace MouseLabAvaloniaDesktop;
@@ -77,6 +79,7 @@ namespace MouseLabAvaloniaDesktop;
     GenerateIDataTemplate = true,
     GenerateRuntimeTypeFallbackMethods = false,
     DataTemplateMatchTypes = new[] { typeof(ViewModelBase) })]
+[StaticViewMapping(typeof(WorktopViewModel), typeof(WorktopView))]
 public partial class ViewLocator : IDataTemplate
 {
 

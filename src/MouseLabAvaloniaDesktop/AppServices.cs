@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MouseLabAvaloniaDesktop.Models.Settings;
 using MouseLabAvaloniaDesktop.Services.Abstractions;
 using MouseLabAvaloniaDesktop.Services.Implementations;
+using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 using MouseLabAvaloniaDesktop.ViewModels;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
@@ -109,6 +110,8 @@ public class AppServices : IDisposable, IServiceProvider
         // пересмотреть
         //services.AddSingleton<FileDialogService>(sp => new FileDialogService(
         //    (Application.Current!.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)!.MainWindow!));
+        services.AddSingleton<DockFactory>(sp => new DockFactory(sp));
+
         services.AddSingleton<FileDialogService>();
 
         services.AddSingleton<ModelingSettings>();
