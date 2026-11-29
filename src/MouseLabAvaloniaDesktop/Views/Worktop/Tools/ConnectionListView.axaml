@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
+             x:Class="MouseLabAvaloniaDesktop.Views.ConnectionListView"
+             x:DataType="vm:ConnectionListViewModel">
+    <ListBox ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}">
+        <ListBox.ItemTemplate>
+            <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <TextBlock Text="{Binding Source.Label}" />
+                    <TextBlock Text="→" />
+                    <TextBlock Text="{Binding Target.Label}" />
+                </StackPanel>
+            </DataTemplate>
+        </ListBox.ItemTemplate>
+    </ListBox>
+</UserControl>

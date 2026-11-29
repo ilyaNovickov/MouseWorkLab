@@ -34,7 +34,11 @@
     "WorktopTitle": "Worktop",
     "ToolsRightTitle": "Right tools",
     "DocumentsTitle": "Documents",
-    "EmptyContent": "No open documents"
+    "EmptyContent": "No open documents",
+    "NodeListTitle": "Nodes",
+    "ConnectionListTitle": "Connections",
+    "NodePropertiesTitle": "Node properties",
+    "ConnectionPropertiesTitle": "Connection properties"
   },
 
   "WelcomeWindow": {

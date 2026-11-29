@@ -11,6 +11,7 @@ using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
+using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 using Xunit;
 using ModelsPoint = MouseLabAvaloniaDesktop.Models.Point;
 using Vector = Avalonia.Vector;
@@ -837,5 +838,71 @@ public class WorkspaceInteractionTests
         Assert.Single(vm.Connections);
         Assert.Equal(first.Id, vm.Nodes.ElementAt(0).Id);
         Assert.Equal(10 + vm.WorktopPosition - 4, vm.Nodes.ElementAt(0).X);
+    }
+
+    [Fact]
+    public void NodeListToolSyncsSelectionAndAddsToEnd()
+    {
+        using WorktopViewModel vm = CreateViewModel();
+        using var tool = new NodeListViewModel(new FakeTranslationService(), vm);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(vm.Nodes.ElementAt(0));
+
+        Assert.Same(vm.SelectedNode, tool.SelectedNode);
+
+        tool.AddNodeCommand.Execute(null);
+
+        Assert.Equal(2, tool.Nodes.Count);
+        Assert.Equal(2, vm.Nodes.Count);
+    }
+
+    [Fact]
+    public void NodePropertiesToolValidatesAndSavesCenter()
+    {
+        using WorktopViewModel vm = CreateViewModel(out ModelingEnv env);
+        using var tool = new NodePropertiesViewModel(new FakeTranslationService(), vm);
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(vm.Nodes.ElementAt(0));
+
+        tool.XText = "20";
+        Assert.True(tool.HasChanges);
+
+        tool.XText = "abc";
+        Assert.True(tool.HasXError);
+        Assert.False(tool.HasChanges);
+
+        tool.XText = "20";
+        tool.SaveCommand.Execute(null);
+
+        Assert.Equal(20, env.WorktopModel.Nodes.ElementAt(0).X);
+        Assert.False(tool.HasChanges);
+    }
+
+    [Fact]
+    public void ConnectionPropertiesToolSavesKindAndControlPoints()
+    {
+        using WorktopViewModel vm = CreateViewModel(out ModelingEnv env);
+        using var tool = new ConnectionPropertiesViewModel(new FakeTranslationService(), vm);
+        AddChain(vm, 2);
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectConnection(vm.Connections.ElementAt(0));
+
+        tool.Kind = ConnectionKinds.Curved;
+        tool.Control1XText = "5";
+        tool.Control1YText = "6";
+        tool.Control2XText = "7";
+        tool.Control2YText = "8";
+        Assert.True(tool.HasChanges);
+
+        tool.SaveCommand.Execute(null);
+
+        var link = Assert.Single(env.WorktopModel.Connections);
+        Assert.Equal(ConnectionKinds.Curved, link.Kind);
+        Assert.Equal(5d, link.Control1.X);
+        Assert.Equal(8d, link.Control2.Y);
+        Assert.False(tool.HasChanges);
     }
 }

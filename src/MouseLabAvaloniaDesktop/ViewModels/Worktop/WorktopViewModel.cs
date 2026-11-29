@@ -275,13 +275,14 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
         public IReadOnlyCollection<NodeViewModel> Nodes => _nodes;
 
         [RelayCommand]
-        private void AddNode(Point point)
+        private void AddNode(Point point) =>
+            AddNodeAt(point.X - WorktopPosition, point.Y - WorktopPosition);
+
+        public void AddNodeAt(int centerX, int centerY)
         {
             if (Nodes.Count >= MaxNodes)
                 return;
 
-            int centerX = point.X - WorktopPosition;
-            int centerY = point.Y - WorktopPosition;
             WorktopNode node = _modelingEnv.WorktopModel.AddNode(centerX, centerY, Nodes.Count.ToString());
 
             NodeViewModel nodeViewModel = new(node.Id,
@@ -303,14 +304,38 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             }
         }
 
+        public void AddNodeToEnd()
+        {
+            WorktopNode? last = _modelingEnv.WorktopModel.GetOrderedNodes().LastOrDefault();
+            AddNodeAt(last is null ? 0 : last.X + 32, last is null ? 0 : last.Y);
+        }
+
         public void DeleteNode(NodeViewModel node)
         {
             if (WorkspaceMode != WorkspaceMode.Delete || !Nodes.Contains(node))
                 return;
 
+            DeleteNodeFromTool(node);
+        }
+
+        public void DeleteNodeFromTool(NodeViewModel node)
+        {
+            if (!Nodes.Contains(node))
+                return;
+
             ClearSelection();
             _modelingEnv.WorktopModel.RemoveNode(node.Id);
             RebuildFromModel();
+        }
+
+        public void SetNodeCenter(NodeViewModel node, int centerX, int centerY)
+        {
+            if (!Nodes.Contains(node))
+                return;
+
+            node.X = centerX + WorktopPosition - (node.Width / 2);
+            node.Y = centerY + WorktopPosition - (node.Height / 2);
+            _modelingEnv.WorktopModel.MoveNode(node.Id, centerX, centerY);
         }
 
         public void MoveNodeFromOrigin(NodeViewModel node, int originX, int originY, Vector offset)
@@ -454,6 +479,28 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
 
             var imagePoint = new PointD(point.X - WorktopPosition, point.Y - WorktopPosition);
             _modelingEnv.WorktopModel.SetControlPoint(connection.Source.Id, index, imagePoint);
+        }
+
+        public void ApplyConnectionProperties(
+            ConnectionViewModel connection, ConnectionKinds kind, PointD control1, PointD control2)
+        {
+            if (!Connections.Contains(connection))
+                return;
+
+            connection.Kind = kind;
+            _modelingEnv.WorktopModel.SetConnectionKind(connection.Source.Id, kind);
+
+            if (kind == ConnectionKinds.Curved)
+            {
+                connection.SetControlPoint(0, new PointD(
+                    control1.X + WorktopPosition, control1.Y + WorktopPosition));
+                connection.SetControlPoint(1, new PointD(
+                    control2.X + WorktopPosition, control2.Y + WorktopPosition));
+                _modelingEnv.WorktopModel.SetControlPoint(connection.Source.Id, 0, control1);
+                _modelingEnv.WorktopModel.SetControlPoint(connection.Source.Id, 1, control2);
+            }
+
+            OnPropertyChanged(nameof(SelectedConnectionKindOption));
         }
 
         private void ClearConnectionSelection()

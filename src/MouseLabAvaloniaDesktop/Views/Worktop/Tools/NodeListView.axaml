@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
+             x:Class="MouseLabAvaloniaDesktop.Views.NodeListView"
+             x:DataType="vm:NodeListViewModel">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="4">
+            <Button Content="Добавить" Command="{Binding AddNodeCommand}" />
+            <Button Content="Удалить" Command="{Binding DeleteNodeCommand}" />
+        </StackPanel>
+        <ListBox ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

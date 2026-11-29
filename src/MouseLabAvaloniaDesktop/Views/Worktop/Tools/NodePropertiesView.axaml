@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
+             x:Class="MouseLabAvaloniaDesktop.Views.NodePropertiesView"
+             x:DataType="vm:NodePropertiesViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBox.prop.error">
+            <Setter Property="BorderBrush" Value="#FFE81123" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Button.needSave">
+            <Setter Property="Background" Value="#FF3D7EFF" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Margin="6" Spacing="4" IsEnabled="{Binding HasSelection}">
+        <TextBlock Text="X" />
+        <TextBox Classes="prop" Classes.error="{Binding HasXError}" Text="{Binding XText}" />
+        <TextBlock Text="Y" />
+        <TextBox Classes="prop" Classes.error="{Binding HasYError}" Text="{Binding YText}" />
+        <Button Content="Сохранить"
+                Classes.needSave="{Binding HasChanges}"
+                Command="{Binding SaveCommand}" />
+    </StackPanel>
+</UserControl>

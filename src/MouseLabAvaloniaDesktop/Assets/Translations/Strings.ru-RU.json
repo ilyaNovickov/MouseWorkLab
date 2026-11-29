@@ -31,7 +31,11 @@
     "WorktopTitle": "Рабочая поверхность",
     "ToolsRightTitle": "Инструменты Правый",
     "DocumentsTitle": "Документы",
-    "EmptyContent": "Нет открытых документов"
+    "EmptyContent": "Нет открытых документов",
+    "NodeListTitle": "Узлы",
+    "ConnectionListTitle": "Соединения",
+    "NodePropertiesTitle": "Свойства узла",
+    "ConnectionPropertiesTitle": "Свойства соединения"
   },
 
   "WelcomeWindow": {
