@@ -28,7 +28,6 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
         private readonly ModelingEnv _modelingEnv;
         private readonly ModelingSettings _modelingSettings;
         private readonly List<ConnectionKindOption> connectionKindOptions;
-        private bool _isRebuilding;
 
         public WorktopViewModel(
             ITranslationService translation,
@@ -45,7 +44,6 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
                 new ConnectionKindOption(Strings.Observe_WorktopConnectionKindCurved(), ConnectionKinds.Curved)
             ];
 
-            _nodes.CollectionChanged += Nodes_CollectionChanged;
             _modelingEnv.WorktopModelChanged += ModelingEnv_WorktopModelChanged;
 
             _modelingSettings.PropertyChanged += _modelingSettings_PropertyChanged;
@@ -68,15 +66,13 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             }
         }
 
-        [ObservableProperty]
-        private bool isSeedNumber;
-
-        public bool IsSeedInvalid => !IsSeedNumber;
-
         private int? parsedSeed;
 
-        [ObservableProperty]
-        private bool isNeedGeneration;
+        public bool IsSeedInvalid => !string.IsNullOrWhiteSpace(Seed) && parsedSeed is null;
+
+        public bool IsNeedGeneration =>
+            (parsedSeed is not null && parsedSeed != _modelingEnv.Seed)
+            || _modelingEnv.Worktop.Width != _modelingSettings.WorktopResolution;
 
         // использовать double ?
         [ObservableProperty]
@@ -182,15 +178,15 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             bool isEmpty = string.IsNullOrWhiteSpace(Seed);
             parsedSeed = !isEmpty && int.TryParse(Seed, out int value) ? value : null;
 
-            IsSeedNumber = isEmpty || parsedSeed is not null;
             OnPropertyChanged(nameof(IsSeedInvalid));
+            OnPropertyChanged(nameof(IsNeedGeneration));
         }
 
         public event EventHandler? WorktopChanged;
 
         private void OnWorktopChanged()
         {
-            IsNeedGeneration = false;
+            OnPropertyChanged(nameof(IsNeedGeneration));
 
             int diff = (int)(_modelingEnv.Worktop.Size.Width * Marging);
 
@@ -260,8 +256,8 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
         #region EventHandlers
         private void _modelingSettings_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
         {
-            IsNeedGeneration = _modelingEnv.Worktop.Width == _modelingEnv.Worktop.Height
-                && _modelingEnv.Worktop.Width == _modelingSettings.WorktopResolution;
+            if (e.PropertyName == nameof(ModelingSettings.WorktopResolution))
+                OnPropertyChanged(nameof(IsNeedGeneration));
         }
 
         private void ModelingEnv_WorktopModelChanged(object? sender, EventArgs e)
@@ -297,7 +293,14 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
                 CanDelete = WorkspaceMode == WorkspaceMode.Delete
             };
 
+            NodeViewModel? previous = _nodes.LastOrDefault();
             _nodes.Add(nodeViewModel);
+
+            if (previous is not null)
+            {
+                AddConnection(previous, nodeViewModel);
+                _modelingEnv.WorktopModel.Connect(previous.Id, nodeViewModel.Id);
+            }
         }
 
         public void DeleteNode(NodeViewModel node)
@@ -338,91 +341,54 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             node.IsSelected = true;
         }
 
-        private void Nodes_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
-        {
-            if (_isRebuilding)
-                return;
-
-            switch (e.Action)
-            {
-                case NotifyCollectionChangedAction.Add:
-                    if (e.NewItems is not null && e.NewItems.Count == 1)
-                    {
-                        if (e.NewItems[0] is NodeViewModel nodeVM && _nodes.Count != 1)
-                        {
-                            NodeViewModel source = _nodes[^2];
-                            AddConnection(source, nodeVM);
-                            _modelingEnv.WorktopModel.Connect(source.Id, nodeVM.Id);
-                        }
-                    }
-                    break;
-                case NotifyCollectionChangedAction.Remove:
-                    break;
-                case NotifyCollectionChangedAction.Replace:
-                    break;
-                case NotifyCollectionChangedAction.Move:
-                    break;
-                case NotifyCollectionChangedAction.Reset:
-                    break;
-            }
-        }
-
         private void RebuildFromModel()
         {
-            _isRebuilding = true;
-            try
+            ClearSelection();
+
+            foreach (ConnectionViewModel connection in _connections.ToArray())
+                RemoveConnection(connection);
+
+            _nodes.Clear();
+
+            var map = new Dictionary<Guid, NodeViewModel>();
+            foreach (WorktopNode node in _modelingEnv.WorktopModel.Nodes)
             {
-                ClearSelection();
-
-                foreach (ConnectionViewModel connection in _connections.ToArray())
-                    RemoveConnection(connection);
-
-                _nodes.Clear();
-
-                var map = new Dictionary<Guid, NodeViewModel>();
-                foreach (WorktopNode node in _modelingEnv.WorktopModel.Nodes)
+                var viewModel = new NodeViewModel(
+                    node.Id,
+                    node.X + WorktopPosition - (NodeViewModel.DefaultSize / 2),
+                    node.Y + WorktopPosition - (NodeViewModel.DefaultSize / 2),
+                    node.Label)
                 {
-                    var viewModel = new NodeViewModel(
-                        node.Id,
-                        node.X + WorktopPosition - (NodeViewModel.DefaultSize / 2),
-                        node.Y + WorktopPosition - (NodeViewModel.DefaultSize / 2),
-                        node.Label)
-                    {
-                        CanInteract = WorkspaceMode == WorkspaceMode.SelectAndMove,
-                        CanDelete = WorkspaceMode == WorkspaceMode.Delete
-                    };
-                    map.Add(node.Id, viewModel);
-                    _nodes.Add(viewModel);
-                }
-
-                foreach (WorktopConnection link in _modelingEnv.WorktopModel.Connections)
-                {
-                    if (!map.TryGetValue(link.SourceId, out NodeViewModel? source)
-                        || !map.TryGetValue(link.TargetId, out NodeViewModel? target))
-                        continue;
-
-                    var connection = new ConnectionViewModel(source, target)
-                    {
-                        Kind = link.Kind,
-                        Curvature = link.Curvature,
-                        CanInteract = WorkspaceMode == WorkspaceMode.SelectAndMove,
-                        CanDelete = WorkspaceMode == WorkspaceMode.Delete
-                    };
-
-                    if (link.HasManualControlPoints && link.Kind == ConnectionKinds.Curved)
-                    {
-                        connection.SetControlPoint(0, new PointD(
-                            link.Control1.X + WorktopPosition, link.Control1.Y + WorktopPosition));
-                        connection.SetControlPoint(1, new PointD(
-                            link.Control2.X + WorktopPosition, link.Control2.Y + WorktopPosition));
-                    }
-
-                    _connections.Add(connection);
-                }
+                    CanInteract = WorkspaceMode == WorkspaceMode.SelectAndMove,
+                    CanDelete = WorkspaceMode == WorkspaceMode.Delete
+                };
+                map.Add(node.Id, viewModel);
+                _nodes.Add(viewModel);
             }
-            finally
+
+            foreach (WorktopConnection link in _modelingEnv.WorktopModel.Connections)
             {
-                _isRebuilding = false;
+                if (!map.TryGetValue(link.SourceId, out NodeViewModel? source)
+                    || !map.TryGetValue(link.TargetId, out NodeViewModel? target))
+                    continue;
+
+                var connection = new ConnectionViewModel(source, target)
+                {
+                    Kind = link.Kind,
+                    Curvature = link.Curvature,
+                    CanInteract = WorkspaceMode == WorkspaceMode.SelectAndMove,
+                    CanDelete = WorkspaceMode == WorkspaceMode.Delete
+                };
+
+                if (link.HasManualControlPoints && link.Kind == ConnectionKinds.Curved)
+                {
+                    connection.SetControlPoint(0, new PointD(
+                        link.Control1.X + WorktopPosition, link.Control1.Y + WorktopPosition));
+                    connection.SetControlPoint(1, new PointD(
+                        link.Control2.X + WorktopPosition, link.Control2.Y + WorktopPosition));
+                }
+
+                _connections.Add(connection);
             }
         }
 

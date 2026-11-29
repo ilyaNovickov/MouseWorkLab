@@ -20,6 +20,10 @@
             <Setter Property="BorderBrush" Value="#FFE81123"/>
             <Setter Property="BorderThickness" Value="2"/>
         </Style>
+        <Style Selector="Button.needGeneration">
+            <Setter Property="Background" Value="#FF3D7EFF"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
     </UserControl.Styles>
     <DockPanel LastChildFill="True">
         <Border DockPanel.Dock="Top">
@@ -118,6 +122,7 @@
                 <Button Grid.Row="0" Grid.Column="2"
                         Margin="3,3,3,3"
                         Content="Генерация"
+                        Classes.needGeneration="{Binding IsNeedGeneration}"
                         Command="{Binding GenerateWorktopCommand}" />
                 <TextBlock Classes="center"
                            Grid.Row="0"

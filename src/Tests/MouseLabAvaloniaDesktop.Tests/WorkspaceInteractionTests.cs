@@ -41,21 +41,18 @@ public class WorkspaceInteractionTests
     {
         using WorktopViewModel vm = CreateViewModel();
 
-        Assert.True(vm.IsSeedNumber);
         Assert.False(vm.IsSeedInvalid);
 
         vm.Seed = string.Empty;
-        Assert.True(vm.IsSeedNumber);
+        Assert.False(vm.IsSeedInvalid);
 
         vm.Seed = "   ";
-        Assert.True(vm.IsSeedNumber);
+        Assert.False(vm.IsSeedInvalid);
 
         vm.Seed = "123";
-        Assert.True(vm.IsSeedNumber);
         Assert.False(vm.IsSeedInvalid);
 
         vm.Seed = "abc";
-        Assert.False(vm.IsSeedNumber);
         Assert.True(vm.IsSeedInvalid);
     }
 
@@ -81,6 +78,33 @@ public class WorkspaceInteractionTests
         await vm.GenerateWorktopCommand.ExecuteAsync(null);
 
         Assert.NotNull(env.Seed);
+    }
+
+    [Fact]
+    public async Task NeedGenerationTracksSeedAndResolution()
+    {
+        var settings = new ModelingSettings();
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, settings);
+
+        Assert.False(vm.IsNeedGeneration);
+
+        vm.Seed = "42";
+        Assert.True(vm.IsNeedGeneration);
+
+        await vm.GenerateWorktopCommand.ExecuteAsync(null);
+        Assert.False(vm.IsNeedGeneration);
+        Assert.Equal(42, env.Seed);
+
+        vm.Seed = "43";
+        Assert.True(vm.IsNeedGeneration);
+
+        vm.Seed = string.Empty;
+        Assert.False(vm.IsNeedGeneration);
+
+        settings.IsExperimentalSettings = true;
+        settings.WorktopResolution = env.Worktop.Width + 1;
+        Assert.True(vm.IsNeedGeneration);
     }
 
     [Fact]
