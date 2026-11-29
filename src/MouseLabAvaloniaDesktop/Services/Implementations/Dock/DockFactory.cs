@@ -114,35 +114,97 @@ public class DockFactory : Factory, IDisposable
         _connectionPropertiesTool = CreateTool("ConnectionProperties", _connectionPropertiesTitle.Value,
             new ConnectionPropertiesViewModel(_translation, worktop));
 
+        /*
+                _toolDockRight = CreateToolDock();
+                _toolDockRight.Id = "ToolDockRight";
+                _toolDockRight.Title = _toolsRightTitle.Value;
+                _toolDockRight.IsCollapsable = false;
+                _toolDockRight.VisibleDockables = CreateList<IDockable>(
+                    _nodeListTool, _connectionListTool, _nodePropertiesTool, _connectionPropertiesTool);
+                _toolDockRight.ActiveDockable = _nodeListTool;
 
-        _toolDockRight = CreateToolDock();
-        _toolDockRight.Id = "ToolDockRight";
-        _toolDockRight.Title = _toolsRightTitle.Value;
-        _toolDockRight.IsCollapsable = false;
-        _toolDockRight.VisibleDockables = CreateList<IDockable>(
-            _nodeListTool, _connectionListTool, _nodePropertiesTool, _connectionPropertiesTool);
-        _toolDockRight.ActiveDockable = _nodeListTool;
 
+                _documentDock = CreateDocumentDock();
+                _documentDock.Id = "Documents";
+                _documentDock.Title = _documentsTitle.Value;
+                _documentDock.IsCollapsable = false;
+                _documentDock.CanCreateDocument = false;
+                _documentDock.EmptyContent = _emptyContent.Value;
+                _documentDock.ActiveDockable = doc;
+                _documentDock.VisibleDockables = CreateList<IDockable>(doc);
 
-        _documentDock = CreateDocumentDock();
-        _documentDock.Id = "Documents";
-        _documentDock.Title = _documentsTitle.Value;
-        _documentDock.IsCollapsable = false;
-        _documentDock.CanCreateDocument = false;
-        _documentDock.EmptyContent = _emptyContent.Value;
-        _documentDock.ActiveDockable = doc;
-        _documentDock.VisibleDockables = CreateList<IDockable>(doc);
+                _rootDock = CreateRootDock();
+                _rootDock.Id = "Root";
+                _rootDock.IsCollapsable = false;
+                _rootDock.ActiveDockable = _documentDock;
+                _rootDock.DefaultDockable = _documentDock;
+                _rootDock.VisibleDockables = CreateList<IDockable>(_documentDock, new ProportionalDockSplitter(), _toolDockRight);
 
-        _rootDock = CreateRootDock();
-        _rootDock.Id = "Root";
-        _rootDock.IsCollapsable = false;
-        _rootDock.ActiveDockable = _documentDock;
-        _rootDock.DefaultDockable = _documentDock;
-        _rootDock.VisibleDockables = CreateList<IDockable>(_documentDock, new ProportionalDockSplitter(), _toolDockRight);
+                WorktopOpenChanged?.Invoke(this, EventArgs.Empty);
 
-        WorktopOpenChanged?.Invoke(this, EventArgs.Empty);
+                return _rootDock;
+                */
 
-        return _rootDock;
+        _documentDock = new DocumentDock
+        {
+            Id = "Files",
+            Title = "Files",
+            IsCollapsable = false,
+            Proportion = double.NaN,
+            ActiveDockable = doc,
+            VisibleDockables = CreateList<IDockable>
+            (
+                doc
+            ),
+            CanCreateDocument = true,
+        };
+
+        var tools = new ProportionalDock
+        {
+            Proportion = 0.2,
+            Orientation = Orientation.Vertical,
+            VisibleDockables = CreateList<IDockable>
+            (
+                (_toolDockRight = new ToolDock
+                {
+                    ActiveDockable = _nodeListTool,
+                    VisibleDockables = CreateList<IDockable>
+                    (
+                        _nodeListTool, _connectionListTool, _nodePropertiesTool, _connectionPropertiesTool
+                    ),
+                    Alignment = Alignment.Right,
+                    GripMode = GripMode.Visible
+                })
+            )
+        };
+
+        var windowLayout = CreateRootDock();
+        windowLayout.Title = "Default";
+        var windowLayoutContent = new ProportionalDock
+        {
+            Orientation = Orientation.Horizontal,
+            IsCollapsable = false,
+            VisibleDockables = CreateList<IDockable>
+            (
+                _documentDock,
+                new ProportionalDockSplitter(),
+                tools
+            )
+        };
+        windowLayout.IsCollapsable = false;
+        windowLayout.VisibleDockables = CreateList<IDockable>(windowLayoutContent);
+        windowLayout.ActiveDockable = windowLayoutContent;
+
+        var rootDock = CreateRootDock();
+
+        rootDock.IsCollapsable = false;
+        rootDock.VisibleDockables = CreateList<IDockable>(windowLayout);
+        rootDock.ActiveDockable = windowLayout;
+        rootDock.DefaultDockable = windowLayout;
+
+        _rootDock = rootDock;
+
+        return rootDock;
     }
 
     public void OpenWorktop()
