@@ -99,7 +99,36 @@ public class DockFactory : Factory, IDisposable
 
     public bool IsWorktopOpen =>
         _worktopDocument is not null
-        && _documentDock?.VisibleDockables?.Contains(_worktopDocument) == true;
+        && ContainsDockable(_rootDock, _worktopDocument);
+
+    private static bool ContainsDockable(IDockable? root, IDockable target)
+    {
+        if (root is null)
+            return false;
+
+        if (ReferenceEquals(root, target))
+            return true;
+
+        if (root is IDock dock && dock.VisibleDockables is not null)
+        {
+            foreach (IDockable child in dock.VisibleDockables)
+            {
+                if (ContainsDockable(child, target))
+                    return true;
+            }
+        }
+
+        if (root is IRootDock rootDock && rootDock.Windows is not null)
+        {
+            foreach (IDockWindow window in rootDock.Windows)
+            {
+                if (ContainsDockable(window.Layout, target))
+                    return true;
+            }
+        }
+
+        return false;
+    }
 
     public override IRootDock CreateLayout()
     {
@@ -188,6 +217,42 @@ public class DockFactory : Factory, IDisposable
         WorktopOpenChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    public override void OnDockableAdded(IDockable? dockable)
+    {
+        base.OnDockableAdded(dockable);
+        NotifyIfWorktop(dockable);
+    }
+
+    public override void OnDockableRemoved(IDockable? dockable)
+    {
+        base.OnDockableRemoved(dockable);
+        NotifyIfWorktop(dockable);
+    }
+
+    public override void OnDockableMoved(IDockable? dockable)
+    {
+        base.OnDockableMoved(dockable);
+        NotifyIfWorktop(dockable);
+    }
+
+    public override void OnDockableDocked(IDockable? dockable, DockOperation operation)
+    {
+        base.OnDockableDocked(dockable, operation);
+        NotifyIfWorktop(dockable);
+    }
+
+    public override void OnDockableUndocked(IDockable? dockable, DockOperation operation)
+    {
+        base.OnDockableUndocked(dockable, operation);
+        NotifyIfWorktop(dockable);
+    }
+
+    private void NotifyIfWorktop(IDockable? dockable)
+    {
+        if (ReferenceEquals(dockable, _worktopDocument))
+            WorktopOpenChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public override void InitLayout(IDockable layout)
     {
         ContextLocator = new Dictionary<string, Func<object?>>
@@ -240,6 +305,40 @@ public class DockFactory : Factory, IDisposable
         (_nodePropertiesTitle as IDisposable)?.Dispose();
         (_connectionPropertiesTitle as IDisposable)?.Dispose();
         _strings.Dispose();
+    }
+
+    public override IDockWindow? CreateWindowFrom(IDockable dockable)
+    {
+        IDockWindow? window = base.CreateWindowFrom(dockable);
+
+        if (window?.Layout is IRootDock root)
+        {
+            root.IsCollapsable = true;
+            MakeToolDocksCollapsable(root);
+        }
+
+        return window;
+    }
+
+    private static void MakeToolDocksCollapsable(IDockable dockable)
+    {
+        if (dockable is IToolDock toolDock)
+            toolDock.IsCollapsable = true;
+
+        if (dockable is IDock dock && dock.VisibleDockables is not null)
+        {
+            foreach (IDockable child in dock.VisibleDockables)
+                MakeToolDocksCollapsable(child);
+        }
+
+        if (dockable is IRootDock rootDock && rootDock.Windows is not null)
+        {
+            foreach (IDockWindow window in rootDock.Windows)
+            {
+                if (window.Layout is not null)
+                    MakeToolDocksCollapsable(window.Layout);
+            }
+        }
     }
 
     private WorktopDocument CreateWorktopDocument()
