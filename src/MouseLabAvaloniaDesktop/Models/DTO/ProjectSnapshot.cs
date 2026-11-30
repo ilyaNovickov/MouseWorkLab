@@ -11,5 +11,7 @@ namespace MouseLabAvaloniaDesktop.Models.DTO
         public ModelingSettingsDto? ModelingSettings { get; set; }
 
         public WorktopDto? Worktop { get; set; }
+
+        public string? DockLayout { get; set; }
     }
 }

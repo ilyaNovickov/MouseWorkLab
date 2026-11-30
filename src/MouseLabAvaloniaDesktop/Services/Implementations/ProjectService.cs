@@ -2,6 +2,7 @@
 using MouseLabAvaloniaDesktop.Models.DTO;
 using MouseLabAvaloniaDesktop.Models.Settings;
 using MouseLabAvaloniaDesktop.Models.Worktop;
+using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -29,12 +30,18 @@ public class ProjectService
 {
 
     private readonly ModelingEnv _modelingEnv;
+    private readonly DockLayoutService _dockLayout;
 
-    public ProjectService(UiSettings uiSettings, ModelingSettings modelingSettings, ModelingEnv modelingEnv)
+    public ProjectService(
+        UiSettings uiSettings,
+        ModelingSettings modelingSettings,
+        ModelingEnv modelingEnv,
+        DockLayoutService dockLayout)
     {
         UiSettings = uiSettings;
         ModelingSettings = modelingSettings;
         _modelingEnv = modelingEnv;
+        _dockLayout = dockLayout;
 
         //CurrentFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "snapshot.json");
     }
@@ -57,6 +64,7 @@ public class ProjectService
         projectSnapshot.UiSettings = this.UiSettings.ToDto();
         projectSnapshot.ModelingSettings = this.ModelingSettings.ToDto();
         projectSnapshot.Worktop = CreateWorktopDto();
+        projectSnapshot.DockLayout = _dockLayout.Serialize();
 
         return projectSnapshot;
     }
@@ -167,6 +175,8 @@ public class ProjectService
         ApplyWorktopDto(dto?.Worktop);
 
         this.ModelingSettings.ValidateProperties();
+
+        _dockLayout.Restore(dto?.DockLayout);
 
         CurrentFilePath = filePath;
 

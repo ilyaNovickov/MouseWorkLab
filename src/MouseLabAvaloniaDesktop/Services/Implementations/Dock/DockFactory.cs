@@ -258,16 +258,18 @@ public class DockFactory : Factory, IDisposable
         ContextLocator = new Dictionary<string, Func<object?>>
         {
             ["Home"] = () => layout,
-            ["NodeList"] = () => layout,
-            ["ConnectionList"] = () => layout,
-            ["NodeProperties"] = () => layout,
-            ["ConnectionProperties"] = () => layout
+            ["WorktopDocument"] = () => _worktopContext,
+            ["NodeList"] = () => _nodeListTool?.Context,
+            ["ConnectionList"] = () => _connectionListTool?.Context,
+            ["NodeProperties"] = () => _nodePropertiesTool?.Context,
+            ["ConnectionProperties"] = () => _connectionPropertiesTool?.Context
         };
 
         DockableLocator = new Dictionary<string, Func<IDockable?>>
         {
             ["Root"] = () => _rootDock,
             ["Documents"] = () => _documentDock,
+            ["WorktopDocument"] = () => _worktopDocument,
             ["ToolDockRight"] = () => _toolDockRight,
             ["NodeList"] = () => _nodeListTool,
             ["ConnectionList"] = () => _connectionListTool,
@@ -349,6 +351,7 @@ public class DockFactory : Factory, IDisposable
 
         _worktopDocument = new WorktopDocument(this)
         {
+            Id = "WorktopDocument",
             Title = _worktopTitle.Value,
             CanFloat = true,
             CanDrag = true,

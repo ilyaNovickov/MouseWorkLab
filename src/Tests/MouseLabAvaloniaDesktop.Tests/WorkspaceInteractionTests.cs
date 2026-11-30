@@ -9,6 +9,7 @@ using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Settings;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
+using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
@@ -776,7 +777,7 @@ public class WorkspaceInteractionTests
         {
             File.Create(path).Close();
             var env = new ModelingEnv(new MatrixRandomizer());
-            var service = new ProjectService(new UiSettings(), new ModelingSettings(), env);
+            var service = new ProjectService(new UiSettings(), new ModelingSettings(), env, new DockLayoutService());
             WorktopNode first = env.WorktopModel.AddNode(10, 20, "0");
             WorktopNode last = env.WorktopModel.AddNode(110, 120, "1");
             env.WorktopModel.Connect(first.Id, last.Id);
@@ -787,7 +788,7 @@ public class WorkspaceInteractionTests
             service.SaveTo(path);
 
             var loadedEnv = new ModelingEnv(new MatrixRandomizer());
-            var loadedService = new ProjectService(new UiSettings(), new ModelingSettings(), loadedEnv);
+            var loadedService = new ProjectService(new UiSettings(), new ModelingSettings(), loadedEnv, new DockLayoutService());
             loadedService.Load(path);
 
             Assert.Equal(42, loadedEnv.Seed);
@@ -941,5 +942,19 @@ public class WorkspaceInteractionTests
         vm.Connections.ElementAt(0).Kind = ConnectionKinds.Curved;
 
         Assert.Equal(ConnectionKinds.Curved, tool.Kind);
+    }
+
+    [Fact]
+    public void DockLayoutServiceIgnoresInvalidJson()
+    {
+        var service = new DockLayoutService();
+        bool raised = false;
+        service.LayoutRestored += _ => raised = true;
+
+        service.Restore(null);
+        service.Restore("not json");
+
+        Assert.False(raised);
+        Assert.Null(service.Serialize());
     }
 }

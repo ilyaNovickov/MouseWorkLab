@@ -112,6 +112,7 @@ public class AppServices : IDisposable, IServiceProvider
         //    (Application.Current!.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)!.MainWindow!));
         services.AddSingleton<DockFactory>(sp =>
             new DockFactory(sp, sp.GetRequiredService<ITranslationService>()));
+        services.AddSingleton<DockLayoutService>();
 
         services.AddSingleton<FileDialogService>();
 
@@ -122,8 +123,9 @@ public class AppServices : IDisposable, IServiceProvider
             var modelingSettings = sp.GetRequiredService<ModelingSettings>();
             var uiSettings = sp.GetRequiredService<UiSettings>();
             var modelingEnv = sp.GetRequiredService<ModelingEnv>();
+            var dockLayout = sp.GetRequiredService<DockLayoutService>();
 
-            return new ProjectService(uiSettings, modelingSettings, modelingEnv);
+            return new ProjectService(uiSettings, modelingSettings, modelingEnv, dockLayout);
         });
 
         services.AddSingleton<ProjectFileService>();

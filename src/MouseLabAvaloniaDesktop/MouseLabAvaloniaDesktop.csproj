@@ -26,6 +26,9 @@
 	  <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
 
     <PublishAot>true</PublishAot>
+    <!-- Dock-генератор автоматически описывает ProTranslateDiagnostic.Exception,
+         хотя этот контракт в разметке дока не используется. -->
+    <NoWarn>$(NoWarn);IL2026</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -54,6 +57,7 @@
     <PackageReference Include="Dock.Avalonia.Themes.Fluent" />
     <PackageReference Include="Dock.Model.Avalonia" />
     <PackageReference Include="Dock.Model.Mvvm" />
+    <PackageReference Include="Dock.Serializer.SystemTextJson" />
 
     <!-- Ядро ProTranslate: культуры, переводы, fallback, форматирование, кэш. -->
     <PackageReference Include="ProTranslate.Avalonia" />
