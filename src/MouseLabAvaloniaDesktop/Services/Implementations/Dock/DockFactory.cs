@@ -97,6 +97,9 @@ public class DockFactory : Factory, IDisposable
 
     public event EventHandler? WorktopOpenChanged;
 
+    internal void NotifyWorktopOpenChanged() =>
+        WorktopOpenChanged?.Invoke(this, EventArgs.Empty);
+
     public bool IsWorktopOpen =>
         _worktopDocument is not null
         && ContainsDockable(_rootDock, _worktopDocument);
@@ -362,20 +365,6 @@ public class DockFactory : Factory, IDisposable
         };
 
         return _worktopDocument;
-    }
-
-    private sealed class WorktopDocument : Document
-    {
-        private readonly DockFactory _owner;
-
-        public WorktopDocument(DockFactory owner) => _owner = owner;
-
-        public override bool OnClose()
-        {
-            bool closed = base.OnClose();
-            _owner.WorktopOpenChanged?.Invoke(_owner, EventArgs.Empty);
-            return closed;
-        }
     }
 
     private ITool CreateTool(string id, string title, object context)

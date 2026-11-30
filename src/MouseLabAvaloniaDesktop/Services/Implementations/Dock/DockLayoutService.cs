@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using Dock.Model.Controls;
 using Dock.Model.Core;
 using Dock.Serializer.SystemTextJson;
@@ -52,8 +53,9 @@ public sealed class DockLayoutService
         {
             layout = _serializer.Deserialize<IRootDock?>(json);
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine(ex);
             return;
         }
 

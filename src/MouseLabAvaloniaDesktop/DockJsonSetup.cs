@@ -1,5 +1,6 @@
 using Dock.Model.Mvvm.Controls;
 using Dock.Serializer.SystemTextJson;
+using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 
 [assembly: DockJsonSourceGeneration]
 [assembly: DockJsonSerializable(typeof(RootDock))]
@@ -9,3 +10,4 @@ using Dock.Serializer.SystemTextJson;
 [assembly: DockJsonSerializable(typeof(Tool))]
 [assembly: DockJsonSerializable(typeof(Document))]
 [assembly: DockJsonSerializable(typeof(ProportionalDockSplitter))]
+[assembly: DockJsonSerializable(typeof(WorktopDocument))]
