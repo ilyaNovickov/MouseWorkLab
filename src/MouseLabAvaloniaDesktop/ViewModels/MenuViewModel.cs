@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.Input;
+using Dock.Model.Controls;
 using MouseLabAvaloniaDesktop.Services.Abstractions;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
@@ -28,6 +29,8 @@ namespace MouseLabAvaloniaDesktop.ViewModels
         private void DockFactory_WorktopOpenChanged(object? sender, EventArgs e) =>
             OpenWorktopCommand.NotifyCanExecuteChanged();
 
+        public event Action<IRootDock>? LayoutResetRequested;
+
         [RelayCommand]
         private Task CreateProject() =>
             _projectFileService.CreateAsync(
@@ -50,6 +53,13 @@ namespace MouseLabAvaloniaDesktop.ViewModels
         private void OpenWorktop() => _dockFactory.OpenWorktop();
 
         private bool CanOpenWorktop() => !_dockFactory.IsWorktopOpen;
+
+        [RelayCommand]
+        private void ResetLayout()
+        {
+            IRootDock layout = _dockFactory.ResetLayout();
+            LayoutResetRequested?.Invoke(layout);
+        }
 
         protected override void Dispose(bool disposing)
         {

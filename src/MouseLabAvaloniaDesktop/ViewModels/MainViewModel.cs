@@ -18,6 +18,7 @@ public partial class MainViewModel : TranslatedViewModelBase
                         DockFactory dockFactory) : base(translation)
     {
         MenuViewModel = menuViewModel;
+        MenuViewModel.LayoutResetRequested += MenuViewModel_LayoutResetRequested;
         _dockFactory = dockFactory;
         IRootDock? created = dockFactory.CreateLayout()
             ?? throw new InvalidOperationException("DockFactory.CreateLayout() вернул null.");
@@ -27,6 +28,16 @@ public partial class MainViewModel : TranslatedViewModelBase
     }
 
     public MenuViewModel MenuViewModel { get; }
+
+    private void MenuViewModel_LayoutResetRequested(IRootDock layout) => Layout = layout;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+            MenuViewModel.LayoutResetRequested -= MenuViewModel_LayoutResetRequested;
+
+        base.Dispose(disposing);
+    }
 
     [ObservableProperty]
     public partial IRootDock? Layout

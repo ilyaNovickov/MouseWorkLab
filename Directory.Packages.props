@@ -21,6 +21,11 @@
     <PackageVersion Include="Dock.Avalonia.Themes.Fluent" Version="12.1.5" />
     <PackageVersion Include="Dock.Model.Avalonia" Version="12.1.5" />
     <PackageVersion Include="Dock.Model.Mvvm" Version="12.1.5" />
+
+    <PackageVersion Include="Dock.Settings" Version="12.1.5" />
+    <PackageVersion Include="Dock.Serializer.SystemTextJson" Version="12.1.5" />
+    <PackageVersion Include="Dock.Avalonia.Diagnostics" Version="12.1.5" />
+
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <!-- Ядро ProTranslate: культуры, переводы, fallback, форматирование, кэш. -->
     <PackageVersion Include="ProTranslate.Avalonia" Version="0.1.0" />

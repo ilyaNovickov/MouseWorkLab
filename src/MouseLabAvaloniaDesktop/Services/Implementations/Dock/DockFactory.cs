@@ -290,7 +290,9 @@ public class DockFactory : Factory, IDisposable
         if (_rootDock is not null && _rootDock.Close.CanExecute(null))
             _rootDock.Close.Execute(null);
 
-        IRootDock? newLayout = CreateLayout();
+        IRootDock newLayout = CreateLayout();
+        InitLayout(newLayout);
+
         return newLayout;
     }
 
