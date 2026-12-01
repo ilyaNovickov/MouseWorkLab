@@ -27,8 +27,9 @@
 
     <PublishAot>true</PublishAot>
     <!-- Dock-генератор автоматически описывает ProTranslateDiagnostic.Exception,
-         хотя этот контракт в разметке дока не используется. -->
-    <NoWarn>$(NoWarn);IL2026</NoWarn>
+         хотя этот контакт в разметке дока не используется. IL2075 приходит из
+         базовых методов Dock: DockableBase открывает Title/CanClose. -->
+    <NoWarn>$(NoWarn);IL2026;IL2075</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
