@@ -352,7 +352,7 @@ public class DockFactory : Factory, IDisposable
     {
         _worktopContext ??= _serviceProvider.GetRequiredService<WorktopViewModel>();
 
-        _worktopDocument = new WorktopDocument(this)
+        _worktopDocument = new WorktopDocument()
         {
             Id = "WorktopDocument",
             Title = _worktopTitle.Value,
