@@ -17,6 +17,7 @@ namespace MouseLabAvaloniaDesktop.Services.Implementations;
 [JsonSerializable(typeof(NodeDto))]
 [JsonSerializable(typeof(ConnectionDto))]
 [JsonSerializable(typeof(ConnectionKinds))]
+[JsonSerializable(typeof(MouseDto))]
 [JsonSourceGenerationOptions(
 WriteIndented = true,                    // красивый вывод
 PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
@@ -65,6 +66,7 @@ public class ProjectService
         projectSnapshot.ModelingSettings = this.ModelingSettings.ToDto();
         projectSnapshot.Worktop = CreateWorktopDto();
         projectSnapshot.DockLayout = _dockLayout.Serialize();
+        projectSnapshot.Mouse = _modelingEnv.Mouse.ToDto();
 
         return projectSnapshot;
     }
@@ -173,6 +175,7 @@ public class ProjectService
         }
 
         ApplyWorktopDto(dto?.Worktop);
+        _modelingEnv.Mouse.LoadDto(dto?.Mouse ?? new MouseDto());
 
         this.ModelingSettings.ValidateProperties();
 

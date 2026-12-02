@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using Avalonia.Controls.PanAndZoom;
 using MouseLabAvaloniaDesktop.Converters;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.DTO;
+using MouseLabAvaloniaDesktop.Models.Mouse;
 using MouseLabAvaloniaDesktop.Models.Settings;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
@@ -784,6 +786,8 @@ public class WorkspaceInteractionTests
             env.WorktopModel.SetConnectionKind(first.Id, ConnectionKinds.Curved);
             env.WorktopModel.SetControlPoint(first.Id, 0, new PointD(50, 60));
             env.GenerateNewWorktop(512, 42);
+            env.Mouse.TrySetCpiDpi(1600);
+            env.Mouse.TrySetSensorFps(12000);
 
             service.SaveTo(path);
 
@@ -798,6 +802,8 @@ public class WorkspaceInteractionTests
             Assert.Equal(ConnectionKinds.Curved, link.Kind);
             Assert.True(link.HasManualControlPoints);
             Assert.Equal(50d, link.Control1.X);
+            Assert.Equal(1600, loadedEnv.Mouse.CpiDpi);
+            Assert.Equal(12000, loadedEnv.Mouse.SensorFps);
         }
         finally
         {
@@ -956,5 +962,55 @@ public class WorkspaceInteractionTests
 
         Assert.False(raised);
         Assert.Null(service.Serialize());
+    }
+
+    [Fact]
+    public void VirtualMouseValidatesAndRoundTrips()
+    {
+        var mouse = new VirtualMouse();
+
+        Assert.True(mouse.IsValid);
+        Assert.Equal(VirtualMouse.DefaultCpiDpi, mouse.CpiDpi);
+
+        Assert.False(mouse.TrySetCpiDpi(0));
+        Assert.True(mouse.HasCpiDpiError);
+        Assert.False(mouse.IsValid);
+        Assert.Equal(VirtualMouse.DefaultCpiDpi, mouse.CpiDpi);
+
+        Assert.True(mouse.TrySetCpiDpi(1600));
+        Assert.False(mouse.HasCpiDpiError);
+        Assert.True(mouse.IsValid);
+
+        Assert.False(mouse.TrySetMaxSpeedIps(double.NaN));
+        Assert.True(mouse.HasMaxSpeedIpsError);
+
+        var restored = new VirtualMouse();
+        restored.LoadDto(mouse.ToDto());
+
+        Assert.Equal(1600, restored.CpiDpi);
+        Assert.Equal(VirtualMouse.DefaultMaxSpeedIps, restored.MaxSpeedIps);
+    }
+
+    [Fact]
+    public void VirtualMouseLoadDtoKeepsDefaultsForInvalidValues()
+    {
+        var mouse = new VirtualMouse();
+
+        mouse.LoadDto(new MouseDto
+        {
+            CpiDpi = -1,
+            PollingIntervalMs = 0,
+            NativeSensorResolutionPpi = 500,
+            SensorResolutionPx = 30,
+            MaxSpeedIps = 100d,
+            MaxAccelerationG = 10d,
+            SensorFps = 6000
+        });
+
+        Assert.Equal(VirtualMouse.DefaultCpiDpi, mouse.CpiDpi);
+        Assert.Equal(VirtualMouse.DefaultPollingIntervalMs, mouse.PollingIntervalMs);
+        Assert.True(mouse.HasCpiDpiError);
+        Assert.True(mouse.HasPollingIntervalMsError);
+        Assert.False(mouse.IsValid);
     }
 }

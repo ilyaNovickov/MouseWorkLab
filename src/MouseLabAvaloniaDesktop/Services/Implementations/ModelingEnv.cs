@@ -1,5 +1,6 @@
 ﻿using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Settings;
+using MouseLabAvaloniaDesktop.Models.Mouse;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Abstractions;
 using System;
@@ -22,6 +23,8 @@ namespace MouseLabAvaloniaDesktop.Services.Implementations
         public IReadOnlyMatrix Worktop { get => _worktop; }
 
         public WorktopModel WorktopModel { get; } = new();
+
+        public VirtualMouse Mouse { get; } = new();
 
         public event EventHandler? WorktopModelChanged;
 
