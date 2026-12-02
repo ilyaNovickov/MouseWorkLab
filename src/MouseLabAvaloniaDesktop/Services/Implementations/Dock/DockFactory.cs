@@ -18,16 +18,7 @@ namespace MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 public class DockFactory : Factory, IDisposable
 {
     private readonly IServiceProvider _serviceProvider;
-    private readonly ITranslationService _translation;
-    private readonly ProTranslateStrings _strings;
-    private readonly IObservableLocalizedString _worktopTitle;
-    private readonly IObservableLocalizedString _toolsRightTitle;
-    private readonly IObservableLocalizedString _documentsTitle;
-    private readonly IObservableLocalizedString _emptyContent;
-    private readonly IObservableLocalizedString _nodeListTitle;
-    private readonly IObservableLocalizedString _connectionListTitle;
-    private readonly IObservableLocalizedString _nodePropertiesTitle;
-    private readonly IObservableLocalizedString _connectionPropertiesTitle;
+
 
     private IRootDock? _rootDock;
     private IDocumentDock? _documentDock;
@@ -36,12 +27,19 @@ public class DockFactory : Factory, IDisposable
     private ITool? _connectionListTool;
     private ITool? _nodePropertiesTool;
     private ITool? _connectionPropertiesTool;
+
     private WorktopDocument? _worktopDocument;
+
+    #region ViewModels
     private WorktopViewModel? _worktopContext;
+    #endregion
 
     public DockFactory(IServiceProvider serviceProvider, ITranslationService translation)
     {
+
         _serviceProvider = serviceProvider;
+
+        #region IntegrateTranslation
         _translation = translation;
         _strings = new ProTranslateStrings(translation);
         _worktopTitle = _strings.Observe_DockWorktopTitle();
@@ -93,6 +91,7 @@ public class DockFactory : Factory, IDisposable
             if (_connectionPropertiesTool is not null)
                 _connectionPropertiesTool.Title = _connectionPropertiesTitle.Value;
         });
+        #endregion IntegrateTranslation
     }
 
     public event EventHandler? WorktopOpenChanged;
@@ -377,9 +376,24 @@ public class DockFactory : Factory, IDisposable
         return tool;
     }
 
+
+
+    #region Translations
+    private readonly ITranslationService _translation;
+    private readonly ProTranslateStrings _strings;
+    private readonly IObservableLocalizedString _worktopTitle;
+    private readonly IObservableLocalizedString _toolsRightTitle;
+    private readonly IObservableLocalizedString _documentsTitle;
+    private readonly IObservableLocalizedString _emptyContent;
+    private readonly IObservableLocalizedString _nodeListTitle;
+    private readonly IObservableLocalizedString _connectionListTitle;
+    private readonly IObservableLocalizedString _nodePropertiesTitle;
+    private readonly IObservableLocalizedString _connectionPropertiesTitle;
+
     private static void Subscribe(IObservableLocalizedString value, Action handler)
     {
         if (value is INotifyPropertyChanged notify)
             notify.PropertyChanged += (_, _) => handler();
     }
+    #endregion
 }
