@@ -981,14 +981,14 @@ public class WorkspaceInteractionTests
         Assert.False(mouse.HasCpiDpiError);
         Assert.True(mouse.IsValid);
 
-        Assert.False(mouse.TrySetMaxSpeedIps(double.NaN));
-        Assert.True(mouse.HasMaxSpeedIpsError);
+        Assert.False(mouse.TrySetTemplateSizePx(0));
+        Assert.True(mouse.HasTemplateSizePxError);
 
         var restored = new VirtualMouse();
         restored.LoadDto(mouse.ToDto());
 
         Assert.Equal(1600, restored.CpiDpi);
-        Assert.Equal(VirtualMouse.DefaultMaxSpeedIps, restored.MaxSpeedIps);
+        Assert.Equal(VirtualMouse.DefaultTemplateSizePx, restored.TemplateSizePx);
     }
 
     [Fact]
@@ -1002,7 +1002,8 @@ public class WorkspaceInteractionTests
             PollingIntervalMs = 0,
             NativeSensorResolutionPpi = 500,
             SensorResolutionPx = 30,
-            MaxSpeedIps = 100d,
+            TemplateSizePx = 30,
+            SearchIntervalPx = 16,
             MaxAccelerationG = 10d,
             SensorFps = 6000
         });
@@ -1012,5 +1013,28 @@ public class WorkspaceInteractionTests
         Assert.True(mouse.HasCpiDpiError);
         Assert.True(mouse.HasPollingIntervalMsError);
         Assert.False(mouse.IsValid);
+    }
+
+    [Fact]
+    public void MaxSpeedIpsIsComputedFromMouseInputs()
+    {
+        var mouse = new VirtualMouse();
+        bool notified = false;
+        mouse.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(VirtualMouse.MaxSpeedIps))
+                notified = true;
+        };
+
+        Assert.Equal(
+            (double)VirtualMouse.DefaultSearchIntervalPx / VirtualMouse.DefaultNativeSensorResolutionPpi
+                * VirtualMouse.DefaultSensorFps,
+            mouse.MaxSpeedIps);
+
+        mouse.TrySetSearchIntervalPx(32);
+
+        Assert.Equal(32d / VirtualMouse.DefaultNativeSensorResolutionPpi * VirtualMouse.DefaultSensorFps,
+                     mouse.MaxSpeedIps);
+        Assert.True(notified);
     }
 }

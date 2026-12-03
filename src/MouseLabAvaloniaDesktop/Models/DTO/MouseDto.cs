@@ -10,7 +10,9 @@ public class MouseDto
 
     public int SensorResolutionPx { get; set; } = 30;
 
-    public double MaxSpeedIps { get; set; } = 100d;
+    public int TemplateSizePx { get; set; } = 30;
+
+    public int SearchIntervalPx { get; set; } = 16;
 
     public double MaxAccelerationG { get; set; } = 10d;
 

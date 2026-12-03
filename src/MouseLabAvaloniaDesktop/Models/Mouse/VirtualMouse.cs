@@ -10,7 +10,8 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
     public const int DefaultPollingIntervalMs = 8;
     public const int DefaultNativeSensorResolutionPpi = 500;
     public const int DefaultSensorResolutionPx = 30;
-    public const double DefaultMaxSpeedIps = 100d;
+    public const int DefaultTemplateSizePx = 30;
+    public const int DefaultSearchIntervalPx = 16;
     public const double DefaultMaxAccelerationG = 10d;
     public const int DefaultSensorFps = 6000;
 
@@ -22,7 +23,10 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
     private const int MaxNativeSensorResolutionPpi = 100000;
     private const int MinSensorResolutionPx = 1;
     private const int MaxSensorResolutionPx = 10000;
-    private const double MaxAllowedSpeedIps = 1000d;
+    private const int MinTemplateSizePx = 1;
+    private const int MaxTemplateSizePx = 10000;
+    private const int MinSearchIntervalPx = 1;
+    private const int MaxSearchIntervalPx = 10000;
     private const double MaxAllowedAccelerationG = 100d;
     private const int MinSensorFps = 1;
     private const int MaxSensorFps = 100000;
@@ -31,7 +35,8 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
     private int _pollingIntervalMs = DefaultPollingIntervalMs;
     private int _nativeSensorResolutionPpi = DefaultNativeSensorResolutionPpi;
     private int _sensorResolutionPx = DefaultSensorResolutionPx;
-    private double _maxSpeedIps = DefaultMaxSpeedIps;
+    private int _templateSizePx = DefaultTemplateSizePx;
+    private int _searchIntervalPx = DefaultSearchIntervalPx;
     private double _maxAccelerationG = DefaultMaxAccelerationG;
     private int _sensorFps = DefaultSensorFps;
 
@@ -39,7 +44,8 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
     private bool _hasPollingIntervalMsError;
     private bool _hasNativeSensorResolutionPpiError;
     private bool _hasSensorResolutionPxError;
-    private bool _hasMaxSpeedIpsError;
+    private bool _hasTemplateSizePxError;
+    private bool _hasSearchIntervalPxError;
     private bool _hasMaxAccelerationGError;
     private bool _hasSensorFpsError;
 
@@ -67,11 +73,20 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
         private set => SetProperty(ref _sensorResolutionPx, value);
     }
 
-    public double MaxSpeedIps
+    public int TemplateSizePx
     {
-        get => _maxSpeedIps;
-        private set => SetProperty(ref _maxSpeedIps, value);
+        get => _templateSizePx;
+        private set => SetProperty(ref _templateSizePx, value);
     }
+
+    public int SearchIntervalPx
+    {
+        get => _searchIntervalPx;
+        private set => SetProperty(ref _searchIntervalPx, value);
+    }
+
+    public double MaxSpeedIps =>
+        (double)SearchIntervalPx / NativeSensorResolutionPpi * SensorFps;
 
     public double MaxAccelerationG
     {
@@ -93,7 +108,9 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
 
     public bool HasSensorResolutionPxError => _hasSensorResolutionPxError;
 
-    public bool HasMaxSpeedIpsError => _hasMaxSpeedIpsError;
+    public bool HasTemplateSizePxError => _hasTemplateSizePxError;
+
+    public bool HasSearchIntervalPxError => _hasSearchIntervalPxError;
 
     public bool HasMaxAccelerationGError => _hasMaxAccelerationGError;
 
@@ -101,7 +118,8 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
 
     public bool IsValid => !HasCpiDpiError && !HasPollingIntervalMsError
         && !HasNativeSensorResolutionPpiError && !HasSensorResolutionPxError
-        && !HasMaxSpeedIpsError && !HasMaxAccelerationGError && !HasSensorFpsError;
+        && !HasTemplateSizePxError && !HasSearchIntervalPxError
+        && !HasMaxAccelerationGError && !HasSensorFpsError;
 
     public bool TrySetCpiDpi(int value) =>
         TrySet(value, MinCpiDpi, MaxCpiDpi, ref _hasCpiDpiError,
@@ -114,15 +132,27 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
     public bool TrySetNativeSensorResolutionPpi(int value) =>
         TrySet(value, MinNativeSensorResolutionPpi, MaxNativeSensorResolutionPpi,
                ref _hasNativeSensorResolutionPpiError, nameof(HasNativeSensorResolutionPpiError),
-               x => NativeSensorResolutionPpi = x);
+               x =>
+               {
+                   NativeSensorResolutionPpi = x;
+                   OnPropertyChanged(nameof(MaxSpeedIps));
+               });
 
     public bool TrySetSensorResolutionPx(int value) =>
         TrySet(value, MinSensorResolutionPx, MaxSensorResolutionPx, ref _hasSensorResolutionPxError,
                nameof(HasSensorResolutionPxError), x => SensorResolutionPx = x);
 
-    public bool TrySetMaxSpeedIps(double value) =>
-        TrySet(value, MaxAllowedSpeedIps, ref _hasMaxSpeedIpsError,
-               nameof(HasMaxSpeedIpsError), x => MaxSpeedIps = x);
+    public bool TrySetTemplateSizePx(int value) =>
+        TrySet(value, MinTemplateSizePx, MaxTemplateSizePx, ref _hasTemplateSizePxError,
+               nameof(HasTemplateSizePxError), x => TemplateSizePx = x);
+
+    public bool TrySetSearchIntervalPx(int value) =>
+        TrySet(value, MinSearchIntervalPx, MaxSearchIntervalPx, ref _hasSearchIntervalPxError,
+               nameof(HasSearchIntervalPxError), x =>
+               {
+                   SearchIntervalPx = x;
+                   OnPropertyChanged(nameof(MaxSpeedIps));
+               });
 
     public bool TrySetMaxAccelerationG(double value) =>
         TrySet(value, MaxAllowedAccelerationG, ref _hasMaxAccelerationGError,
@@ -130,7 +160,11 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
 
     public bool TrySetSensorFps(int value) =>
         TrySet(value, MinSensorFps, MaxSensorFps, ref _hasSensorFpsError,
-               nameof(HasSensorFpsError), x => SensorFps = x);
+               nameof(HasSensorFpsError), x =>
+               {
+                   SensorFps = x;
+                   OnPropertyChanged(nameof(MaxSpeedIps));
+               });
 
     public MouseDto ToDto() => new()
     {
@@ -138,7 +172,8 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
         PollingIntervalMs = PollingIntervalMs,
         NativeSensorResolutionPpi = NativeSensorResolutionPpi,
         SensorResolutionPx = SensorResolutionPx,
-        MaxSpeedIps = MaxSpeedIps,
+        TemplateSizePx = TemplateSizePx,
+        SearchIntervalPx = SearchIntervalPx,
         MaxAccelerationG = MaxAccelerationG,
         SensorFps = SensorFps
     };
@@ -149,7 +184,8 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
         TrySetPollingIntervalMs(value.PollingIntervalMs);
         TrySetNativeSensorResolutionPpi(value.NativeSensorResolutionPpi);
         TrySetSensorResolutionPx(value.SensorResolutionPx);
-        TrySetMaxSpeedIps(value.MaxSpeedIps);
+        TrySetTemplateSizePx(value.TemplateSizePx);
+        TrySetSearchIntervalPx(value.SearchIntervalPx);
         TrySetMaxAccelerationG(value.MaxAccelerationG);
         TrySetSensorFps(value.SensorFps);
     }
