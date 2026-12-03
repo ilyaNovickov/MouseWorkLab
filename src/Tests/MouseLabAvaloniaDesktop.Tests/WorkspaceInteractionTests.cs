@@ -1070,4 +1070,16 @@ public class WorkspaceInteractionTests
         Assert.Equal(32, vm.SearchIntervalPx);
         Assert.Equal(env.Mouse.MaxSpeedIps, vm.MaxSpeedIps);
     }
+
+    [Fact]
+    public void DecimalConvertersRoundTrip()
+    {
+        var intConverter = new DecimalToIntConverter();
+        Assert.Equal(1600, intConverter.Convert(1600m, typeof(int), null, CultureInfo.InvariantCulture));
+        Assert.Equal(1600m, intConverter.ConvertBack(1600, typeof(decimal?), null, CultureInfo.InvariantCulture));
+
+        var doubleConverter = new DecimalToDoubleConverter();
+        Assert.Equal(10.5d, doubleConverter.Convert(10.5m, typeof(double), null, CultureInfo.InvariantCulture));
+        Assert.Equal(10.5m, doubleConverter.ConvertBack(10.5d, typeof(decimal?), null, CultureInfo.InvariantCulture));
+    }
 }

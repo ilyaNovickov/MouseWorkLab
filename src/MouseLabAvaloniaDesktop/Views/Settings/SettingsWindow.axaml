@@ -4,8 +4,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="MouseLabAvaloniaDesktop.Views.SettingsWindow"
-        xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels"
-        xmlns:views="using:MouseLabAvaloniaDesktop.Views"
+         xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels"
+         xmlns:mouse="using:MouseLabAvaloniaDesktop.ViewModels.Mouse"
+         xmlns:views="using:MouseLabAvaloniaDesktop.Views"
         x:DataType="vm:SettingsWindowViewModel"
         IsEnabled="{Binding IsEnable}"
         Title="SettingsWindow">
@@ -31,9 +32,12 @@
                     <DataTemplate DataType="{x:Type vm:ModelingSettingsViewModel}">
                         <views:ModelingSettingsView />
                     </DataTemplate>
-                    <DataTemplate DataType="{x:Type vm:AppearanceSettingsViewModel}">
-                        <views:AppearanceSettingsView />
-                    </DataTemplate>
+                     <DataTemplate DataType="{x:Type vm:AppearanceSettingsViewModel}">
+                         <views:AppearanceSettingsView />
+                     </DataTemplate>
+                     <DataTemplate DataType="{x:Type mouse:MouseViewModel}">
+                         <views:MouseView />
+                     </DataTemplate>
                 </ItemsControl.DataTemplates>
             </ItemsControl>
           </ScrollViewer>

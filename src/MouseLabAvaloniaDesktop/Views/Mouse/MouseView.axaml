@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Mouse"
+             xmlns:converters="using:MouseLabAvaloniaDesktop.Converters"
+             x:Class="MouseLabAvaloniaDesktop.Views.MouseView"
+             x:DataType="vm:MouseViewModel">
+  <UserControl.Resources>
+    <converters:DecimalToIntConverter x:Key="IntConverter" />
+    <converters:DecimalToDoubleConverter x:Key="DoubleConverter" />
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="NumericUpDown.error">
+      <Setter Property="BorderBrush" Value="#FFE81123" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+    <Grid Margin="6" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+      <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MouseCpiDpi}" />
+      <NumericUpDown Grid.Row="0" Grid.Column="1" Minimum="100" Maximum="32000" Increment="1"
+                     Classes.error="{Binding HasCpiDpiError}"
+                     Value="{Binding CpiDpi, Converter={StaticResource IntConverter}, Mode=TwoWay}" />
+
+      <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MousePollingIntervalMs}" />
+      <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="1000" Increment="1"
+                     Classes.error="{Binding HasPollingIntervalMsError}"
+                     Value="{Binding PollingIntervalMs, Converter={StaticResource IntConverter}, Mode=TwoWay}" />
+
+      <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MouseNativeSensorResolutionPpi}" />
+      <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="100000" Increment="1"
+                     Classes.error="{Binding HasNativeSensorResolutionPpiError}"
+                     Value="{Binding NativeSensorResolutionPpi, Converter={StaticResource IntConverter}, Mode=TwoWay}" />
+
+      <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MouseSensorResolutionPx}" />
+      <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="1" Maximum="10000" Increment="1"
+                     Classes.error="{Binding HasSensorResolutionPxError}"
+                     Value="{Binding SensorResolutionPx, Converter={StaticResource IntConverter}, Mode=TwoWay}" />
+
+      <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MouseTemplateSizePx}" />
+      <NumericUpDown Grid.Row="4" Grid.Column="1" Minimum="1" Maximum="10000" Increment="1"
+                     Classes.error="{Binding HasTemplateSizePxError}"
+                     Value="{Binding TemplateSizePx, Converter={StaticResource IntConverter}, Mode=TwoWay}" />
+
+      <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MouseSearchIntervalPx}" />
+      <NumericUpDown Grid.Row="5" Grid.Column="1" Minimum="1" Maximum="10000" Increment="1"
+                     Classes.error="{Binding HasSearchIntervalPxError}"
+                     Value="{Binding SearchIntervalPx, Converter={StaticResource IntConverter}, Mode=TwoWay}" />
+
+      <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MouseMaxAccelerationG}" />
+      <NumericUpDown Grid.Row="6" Grid.Column="1" Minimum="0.1" Maximum="100" Increment="0.1"
+                     Classes.error="{Binding HasMaxAccelerationGError}"
+                     Value="{Binding MaxAccelerationG, Converter={StaticResource DoubleConverter}, Mode=TwoWay}" />
+
+      <TextBlock Grid.Row="7" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MouseSensorFps}" />
+      <NumericUpDown Grid.Row="7" Grid.Column="1" Minimum="1" Maximum="100000" Increment="1"
+                     Classes.error="{Binding HasSensorFpsError}"
+                     Value="{Binding SensorFps, Converter={StaticResource IntConverter}, Mode=TwoWay}" />
+
+      <TextBlock Grid.Row="8" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
+                 Text="{Binding Strings.MouseMaxSpeedIps}" />
+      <TextBlock Grid.Row="8" Grid.Column="1" VerticalAlignment="Center"
+                 Text="{Binding MaxSpeedIps, StringFormat={}{0:0.00}}" />
+    </Grid>
+  </ScrollViewer>
+</UserControl>

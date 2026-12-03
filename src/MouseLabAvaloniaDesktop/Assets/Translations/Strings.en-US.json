@@ -83,5 +83,17 @@
     "DarkTheme": "Dark",
     "LightTheme": "Light",
     "DefaultTheme": "Default"
+  },
+
+  "Mouse": {
+    "CpiDpi": "CPI/DPI",
+    "PollingIntervalMs": "Polling interval, ms",
+    "NativeSensorResolutionPpi": "Native sensor resolution, PPI",
+    "SensorResolutionPx": "Sensor resolution, px",
+    "TemplateSizePx": "Template size, px",
+    "SearchIntervalPx": "Search interval, px",
+    "MaxSpeedIps": "Max speed, IPS",
+    "MaxAccelerationG": "Max acceleration, G",
+    "SensorFps": "Sensor frequency, FPS"
   }
 }

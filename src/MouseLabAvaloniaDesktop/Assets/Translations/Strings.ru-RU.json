@@ -80,5 +80,17 @@
     "DarkTheme": "Тёмная",
     "LightTheme": "Светлая",
     "DefaultTheme": "По умолчанию"
+  },
+
+  "Mouse": {
+    "CpiDpi": "CPI/DPI",
+    "PollingIntervalMs": "Частота опроса, мс",
+    "NativeSensorResolutionPpi": "Разрешение сенсора, PPI",
+    "SensorResolutionPx": "Разрешение сенсора, пикс",
+    "TemplateSizePx": "Размер шаблона, пикс",
+    "SearchIntervalPx": "Интервал поиска, пикс",
+    "MaxSpeedIps": "Макс. скорость, IPS",
+    "MaxAccelerationG": "Макс. ускорение, G",
+    "SensorFps": "Частота сенсора, FPS"
   }
 }
