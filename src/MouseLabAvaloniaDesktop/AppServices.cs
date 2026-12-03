@@ -7,6 +7,7 @@ using MouseLabAvaloniaDesktop.Services.Abstractions;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 using MouseLabAvaloniaDesktop.ViewModels;
+using MouseLabAvaloniaDesktop.ViewModels.Mouse;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using ProTranslate;
@@ -144,6 +145,8 @@ public class AppServices : IDisposable, IServiceProvider
 
         services.AddTransient<ModelingSettingsViewModel>();
         services.AddTransient<AppearanceSettingsViewModel>();
+        services.AddSingleton<MouseViewModel>();
+        services.AddSingleton<ISettingsSectionViewModel>(sp => sp.GetRequiredService<MouseViewModel>());
         services.AddTransient<SettingsWindowViewModel>();
 
         services.AddTransient<NodeViewModel>();

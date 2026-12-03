@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Services.Implementations;
+using MouseLabAvaloniaDesktop.ViewModels.Mouse;
 using ProTranslate;
 
 namespace MouseLabAvaloniaDesktop.ViewModels;
@@ -17,11 +18,12 @@ public partial class SettingsWindowViewModel : TranslatedViewModelBase, IDialogR
         ITranslationService translation,
         ProjectFileService projectFileService,
         ModelingSettingsViewModel modelingSettingsViewModel,
-        AppearanceSettingsViewModel appearanceSettingsViewModel) : base(translation)
+        AppearanceSettingsViewModel appearanceSettingsViewModel,
+        MouseViewModel mouseViewModel) : base(translation)
     {
         _projectFileService = projectFileService;
 
-        SettingsVM = [modelingSettingsViewModel, appearanceSettingsViewModel];
+        SettingsVM = [modelingSettingsViewModel, appearanceSettingsViewModel, mouseViewModel];
     }
 
     public Action<bool>? CloseAction { get; set; }

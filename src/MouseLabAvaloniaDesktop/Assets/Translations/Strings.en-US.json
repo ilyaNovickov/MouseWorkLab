@@ -39,7 +39,9 @@
     "NodeListTitle": "Nodes",
     "ConnectionListTitle": "Connections",
     "NodePropertiesTitle": "Node properties",
-    "ConnectionPropertiesTitle": "Connection properties"
+    "ConnectionPropertiesTitle": "Connection properties",
+    "ToolsLeftTitle": "Tools",
+    "MouseTitle": "Mouse"
   },
 
   "WelcomeWindow": {

@@ -36,7 +36,9 @@
     "NodeListTitle": "Узлы",
     "ConnectionListTitle": "Соединения",
     "NodePropertiesTitle": "Свойства узла",
-    "ConnectionPropertiesTitle": "Свойства соединения"
+    "ConnectionPropertiesTitle": "Свойства соединения",
+    "ToolsLeftTitle": "Инструменты",
+    "MouseTitle": "Мышь"
   },
 
   "WelcomeWindow": {

@@ -14,6 +14,7 @@ using MouseLabAvaloniaDesktop.Services.Implementations;
 using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
+using MouseLabAvaloniaDesktop.ViewModels.Mouse;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 using Xunit;
 using ModelsPoint = MouseLabAvaloniaDesktop.Models.Point;
@@ -1036,5 +1037,37 @@ public class WorkspaceInteractionTests
         Assert.Equal(32d / VirtualMouse.DefaultNativeSensorResolutionPpi * VirtualMouse.DefaultSensorFps,
                      mouse.MaxSpeedIps);
         Assert.True(notified);
+    }
+
+    [Fact]
+    public void MouseViewModelAppliesEditsToSharedModel()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new MouseViewModel(new FakeTranslationService(), env);
+
+        Assert.Equal(VirtualMouse.DefaultCpiDpi, vm.CpiDpi);
+
+        vm.CpiDpi = 1600;
+        Assert.Equal(1600, env.Mouse.CpiDpi);
+        Assert.Equal(1600, vm.CpiDpi);
+
+        vm.CpiDpi = 0;
+        Assert.Equal(1600, env.Mouse.CpiDpi);
+        Assert.True(vm.HasCpiDpiError);
+        Assert.False(vm.IsValid);
+    }
+
+    [Fact]
+    public void MouseViewModelRefreshesOnExternalModelChange()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new MouseViewModel(new FakeTranslationService(), env);
+
+        env.Mouse.TrySetCpiDpi(2400);
+        env.Mouse.TrySetSearchIntervalPx(32);
+
+        Assert.Equal(2400, vm.CpiDpi);
+        Assert.Equal(32, vm.SearchIntervalPx);
+        Assert.Equal(env.Mouse.MaxSpeedIps, vm.MaxSpeedIps);
     }
 }

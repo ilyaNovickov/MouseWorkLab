@@ -9,6 +9,7 @@ using Dock.Model.Mvvm.Controls;
 using Dock.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
+using MouseLabAvaloniaDesktop.ViewModels.Mouse;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 using ProTranslate;
 using ProTranslate.Generated;
@@ -23,6 +24,8 @@ public class DockFactory : Factory, IDisposable
     private IRootDock? _rootDock;
     private IDocumentDock? _documentDock;
     private IToolDock? _toolDockRight;
+    private IToolDock? _toolDockLeft;
+    private ITool? _mouseTool;
     private ITool? _nodeListTool;
     private ITool? _connectionListTool;
     private ITool? _nodePropertiesTool;
@@ -44,6 +47,8 @@ public class DockFactory : Factory, IDisposable
         _strings = new ProTranslateStrings(translation);
         _worktopTitle = _strings.Observe_DockWorktopTitle();
         _toolsRightTitle = _strings.Observe_DockToolsRightTitle();
+        _toolsLeftTitle = _strings.Observe_DockToolsLeftTitle();
+        _mouseTitle = _strings.Observe_DockMouseTitle();
         _documentsTitle = _strings.Observe_DockDocumentsTitle();
         _emptyContent = _strings.Observe_DockEmptyContent();
         _nodeListTitle = _strings.Observe_DockNodeListTitle();
@@ -60,6 +65,16 @@ public class DockFactory : Factory, IDisposable
         {
             if (_toolDockRight is not null)
                 _toolDockRight.Title = _toolsRightTitle.Value;
+        });
+        Subscribe(_toolsLeftTitle, () =>
+        {
+            if (_toolDockLeft is not null)
+                _toolDockLeft.Title = _toolsLeftTitle.Value;
+        });
+        Subscribe(_mouseTitle, () =>
+        {
+            if (_mouseTool is not null)
+                _mouseTool.Title = _mouseTitle.Value;
         });
         Subscribe(_documentsTitle, () =>
         {
@@ -136,7 +151,9 @@ public class DockFactory : Factory, IDisposable
     {
         Document doc = CreateWorktopDocument();
         WorktopViewModel worktop = _worktopContext!;
+        MouseViewModel mouse = _serviceProvider.GetRequiredService<MouseViewModel>();
 
+        _mouseTool = CreateTool("Mouse", _mouseTitle.Value, mouse);
         _nodeListTool = CreateTool("NodeList", _nodeListTitle.Value,
             new NodeListViewModel(_translation, worktop));
         _connectionListTool = CreateTool("ConnectionList", _connectionListTitle.Value,
@@ -155,6 +172,23 @@ public class DockFactory : Factory, IDisposable
             ActiveDockable = doc,
             VisibleDockables = CreateList<IDockable>(doc),
             CanCreateDocument = false
+        };
+
+        var leftTools = new ProportionalDock
+        {
+            Proportion = 0.2,
+            Orientation = Orientation.Vertical,
+            VisibleDockables = CreateList<IDockable>(
+                _toolDockLeft = new ToolDock
+                {
+                    Id = "ToolDockLeft",
+                    Title = _toolsLeftTitle.Value,
+                    ActiveDockable = _mouseTool,
+                    VisibleDockables = CreateList<IDockable>(_mouseTool),
+                    Alignment = Alignment.Left,
+                    GripMode = GripMode.Visible,
+                    IsCollapsable = false
+                })
         };
 
         var tools = new ProportionalDock
@@ -185,6 +219,7 @@ public class DockFactory : Factory, IDisposable
             Orientation = Orientation.Horizontal,
             IsCollapsable = false,
             VisibleDockables = CreateList<IDockable>(
+                leftTools, new ProportionalDockSplitter(),
                 _documentDock, new ProportionalDockSplitter(), tools)
         };
 
@@ -261,6 +296,7 @@ public class DockFactory : Factory, IDisposable
         {
             ["Home"] = () => layout,
             ["WorktopDocument"] = () => _worktopContext,
+            ["Mouse"] = () => _mouseTool?.Context,
             ["NodeList"] = () => _nodeListTool?.Context,
             ["ConnectionList"] = () => _connectionListTool?.Context,
             ["NodeProperties"] = () => _nodePropertiesTool?.Context,
@@ -273,6 +309,8 @@ public class DockFactory : Factory, IDisposable
             ["Documents"] = () => _documentDock,
             ["WorktopDocument"] = () => _worktopDocument,
             ["ToolDockRight"] = () => _toolDockRight,
+            ["ToolDockLeft"] = () => _toolDockLeft,
+            ["Mouse"] = () => _mouseTool,
             ["NodeList"] = () => _nodeListTool,
             ["ConnectionList"] = () => _connectionListTool,
             ["NodeProperties"] = () => _nodePropertiesTool,
@@ -304,6 +342,8 @@ public class DockFactory : Factory, IDisposable
     {
         (_worktopTitle as IDisposable)?.Dispose();
         (_toolsRightTitle as IDisposable)?.Dispose();
+        (_toolsLeftTitle as IDisposable)?.Dispose();
+        (_mouseTitle as IDisposable)?.Dispose();
         (_documentsTitle as IDisposable)?.Dispose();
         (_emptyContent as IDisposable)?.Dispose();
         (_nodeListTitle as IDisposable)?.Dispose();
@@ -383,6 +423,8 @@ public class DockFactory : Factory, IDisposable
     private readonly ProTranslateStrings _strings;
     private readonly IObservableLocalizedString _worktopTitle;
     private readonly IObservableLocalizedString _toolsRightTitle;
+    private readonly IObservableLocalizedString _toolsLeftTitle;
+    private readonly IObservableLocalizedString _mouseTitle;
     private readonly IObservableLocalizedString _documentsTitle;
     private readonly IObservableLocalizedString _emptyContent;
     private readonly IObservableLocalizedString _nodeListTitle;
