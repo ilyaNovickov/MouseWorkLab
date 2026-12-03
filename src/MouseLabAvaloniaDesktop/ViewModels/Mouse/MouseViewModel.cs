@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MouseLabAvaloniaDesktop.Models.DTO;
 using MouseLabAvaloniaDesktop.Models.Mouse;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using ProTranslate;
@@ -10,6 +11,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Mouse;
 public sealed class MouseViewModel : TranslatedViewModelBase, ISettingsSectionViewModel
 {
     private readonly VirtualMouse _mouse;
+    private MouseDto _savedState;
 
     private int _cpiDpi;
     private int _pollingIntervalMs;
@@ -24,6 +26,7 @@ public sealed class MouseViewModel : TranslatedViewModelBase, ISettingsSectionVi
         : base(translation)
     {
         _mouse = modelingEnv.Mouse;
+        _savedState = _mouse.ToDto();
         _mouse.PropertyChanged += Mouse_PropertyChanged;
         SyncFromModel();
     }
@@ -97,13 +100,9 @@ public sealed class MouseViewModel : TranslatedViewModelBase, ISettingsSectionVi
 
     public bool HasSensorFpsError => _mouse.HasSensorFpsError;
 
-    public void Save()
-    {
-    }
+    public void Save() => _savedState = _mouse.ToDto();
 
-    public void Reset()
-    {
-    }
+    public void Reset() => _mouse.LoadDto(_savedState);
 
     protected override void Dispose(bool disposing)
     {

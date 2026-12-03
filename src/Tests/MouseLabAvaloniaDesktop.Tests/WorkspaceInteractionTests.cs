@@ -1072,14 +1072,44 @@ public class WorkspaceInteractionTests
     }
 
     [Fact]
-    public void DecimalConvertersRoundTrip()
+    public void DecimalConvertersRoundTripForNumericUpDown()
     {
         var intConverter = new DecimalToIntConverter();
-        Assert.Equal(1600, intConverter.Convert(1600m, typeof(int), null, CultureInfo.InvariantCulture));
-        Assert.Equal(1600m, intConverter.ConvertBack(1600, typeof(decimal?), null, CultureInfo.InvariantCulture));
+        Assert.Equal(1600m, (decimal)intConverter.Convert(1600, typeof(decimal?), null, CultureInfo.InvariantCulture));
+        Assert.Equal(1600, (int)intConverter.ConvertBack(1600m, typeof(int), null, CultureInfo.InvariantCulture)!);
 
         var doubleConverter = new DecimalToDoubleConverter();
-        Assert.Equal(10.5d, doubleConverter.Convert(10.5m, typeof(double), null, CultureInfo.InvariantCulture));
-        Assert.Equal(10.5m, doubleConverter.ConvertBack(10.5d, typeof(decimal?), null, CultureInfo.InvariantCulture));
+        Assert.Equal(10.5m, (decimal)doubleConverter.Convert(10.5d, typeof(decimal?), null, CultureInfo.InvariantCulture));
+        Assert.Equal(10.5d, (double)doubleConverter.ConvertBack(10.5m, typeof(double), null, CultureInfo.InvariantCulture)!);
+    }
+
+    [Fact]
+    public void MouseViewModelResetRestoresValues()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new MouseViewModel(new FakeTranslationService(), env);
+
+        vm.CpiDpi = 1600;
+        vm.MaxAccelerationG = 2.5d;
+        vm.Reset();
+
+        Assert.Equal(VirtualMouse.DefaultCpiDpi, vm.CpiDpi);
+        Assert.Equal(VirtualMouse.DefaultCpiDpi, env.Mouse.CpiDpi);
+        Assert.Equal(VirtualMouse.DefaultMaxAccelerationG, vm.MaxAccelerationG);
+    }
+
+    [Fact]
+    public void MouseViewModelResetRestoresLastSavedValues()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new MouseViewModel(new FakeTranslationService(), env);
+
+        vm.CpiDpi = 1600;
+        vm.Save();
+        vm.CpiDpi = 2400;
+        vm.Reset();
+
+        Assert.Equal(1600, vm.CpiDpi);
+        Assert.Equal(1600, env.Mouse.CpiDpi);
     }
 }
