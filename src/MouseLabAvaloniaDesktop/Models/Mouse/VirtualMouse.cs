@@ -121,16 +121,37 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
         && !HasTemplateSizePxError && !HasSearchIntervalPxError
         && !HasMaxAccelerationGError && !HasSensorFpsError;
 
+    public static bool IsValidCpiDpi(int value) => value >= MinCpiDpi && value <= MaxCpiDpi;
+
+    public static bool IsValidPollingIntervalMs(int value) =>
+        value >= MinPollingIntervalMs && value <= MaxPollingIntervalMs;
+
+    public static bool IsValidNativeSensorResolutionPpi(int value) =>
+        value >= MinNativeSensorResolutionPpi && value <= MaxNativeSensorResolutionPpi;
+
+    public static bool IsValidSensorResolutionPx(int value) =>
+        value >= MinSensorResolutionPx && value <= MaxSensorResolutionPx;
+
+    public static bool IsValidTemplateSizePx(int value) =>
+        value >= MinTemplateSizePx && value <= MaxTemplateSizePx;
+
+    public static bool IsValidSearchIntervalPx(int value) =>
+        value >= MinSearchIntervalPx && value <= MaxSearchIntervalPx;
+
+    public static bool IsValidMaxAccelerationG(double value) =>
+        double.IsFinite(value) && value > 0d && value <= MaxAllowedAccelerationG;
+
+    public static bool IsValidSensorFps(int value) => value >= MinSensorFps && value <= MaxSensorFps;
+
     public bool TrySetCpiDpi(int value) =>
-        TrySet(value, MinCpiDpi, MaxCpiDpi, ref _hasCpiDpiError,
-               nameof(HasCpiDpiError), x => CpiDpi = x);
+        TrySet(value, IsValidCpiDpi, ref _hasCpiDpiError, nameof(HasCpiDpiError), x => CpiDpi = x);
 
     public bool TrySetPollingIntervalMs(int value) =>
-        TrySet(value, MinPollingIntervalMs, MaxPollingIntervalMs, ref _hasPollingIntervalMsError,
+        TrySet(value, IsValidPollingIntervalMs, ref _hasPollingIntervalMsError,
                nameof(HasPollingIntervalMsError), x => PollingIntervalMs = x);
 
     public bool TrySetNativeSensorResolutionPpi(int value) =>
-        TrySet(value, MinNativeSensorResolutionPpi, MaxNativeSensorResolutionPpi,
+        TrySet(value, IsValidNativeSensorResolutionPpi,
                ref _hasNativeSensorResolutionPpiError, nameof(HasNativeSensorResolutionPpiError),
                x =>
                {
@@ -139,15 +160,15 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
                });
 
     public bool TrySetSensorResolutionPx(int value) =>
-        TrySet(value, MinSensorResolutionPx, MaxSensorResolutionPx, ref _hasSensorResolutionPxError,
+        TrySet(value, IsValidSensorResolutionPx, ref _hasSensorResolutionPxError,
                nameof(HasSensorResolutionPxError), x => SensorResolutionPx = x);
 
     public bool TrySetTemplateSizePx(int value) =>
-        TrySet(value, MinTemplateSizePx, MaxTemplateSizePx, ref _hasTemplateSizePxError,
+        TrySet(value, IsValidTemplateSizePx, ref _hasTemplateSizePxError,
                nameof(HasTemplateSizePxError), x => TemplateSizePx = x);
 
     public bool TrySetSearchIntervalPx(int value) =>
-        TrySet(value, MinSearchIntervalPx, MaxSearchIntervalPx, ref _hasSearchIntervalPxError,
+        TrySet(value, IsValidSearchIntervalPx, ref _hasSearchIntervalPxError,
                nameof(HasSearchIntervalPxError), x =>
                {
                    SearchIntervalPx = x;
@@ -155,11 +176,11 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
                });
 
     public bool TrySetMaxAccelerationG(double value) =>
-        TrySet(value, MaxAllowedAccelerationG, ref _hasMaxAccelerationGError,
+        TrySet(value, IsValidMaxAccelerationG, ref _hasMaxAccelerationGError,
                nameof(HasMaxAccelerationGError), x => MaxAccelerationG = x);
 
     public bool TrySetSensorFps(int value) =>
-        TrySet(value, MinSensorFps, MaxSensorFps, ref _hasSensorFpsError,
+        TrySet(value, IsValidSensorFps, ref _hasSensorFpsError,
                nameof(HasSensorFpsError), x =>
                {
                    SensorFps = x;
@@ -190,10 +211,10 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
         TrySetSensorFps(value.SensorFps);
     }
 
-    private bool TrySet(int value, int min, int max, ref bool hasError,
+    private bool TrySet(int value, Func<int, bool> isValid, ref bool hasError,
                         string errorProperty, Action<int> assign)
     {
-        if (value < min || value > max)
+        if (!isValid(value))
         {
             SetError(ref hasError, errorProperty, true);
             return false;
@@ -204,10 +225,10 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
         return true;
     }
 
-    private bool TrySet(double value, double max, ref bool hasError,
+    private bool TrySet(double value, Func<double, bool> isValid, ref bool hasError,
                         string errorProperty, Action<double> assign)
     {
-        if (!double.IsFinite(value) || value <= 0d || value > max)
+        if (!isValid(value))
         {
             SetError(ref hasError, errorProperty, true);
             return false;

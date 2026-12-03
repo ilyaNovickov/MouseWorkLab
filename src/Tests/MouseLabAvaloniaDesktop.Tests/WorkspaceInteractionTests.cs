@@ -12,6 +12,7 @@ using MouseLabAvaloniaDesktop.Models.Settings;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
+using MouseLabAvaloniaDesktop.ViewModels;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using MouseLabAvaloniaDesktop.ViewModels.Mouse;
@@ -1039,77 +1040,138 @@ public class WorkspaceInteractionTests
         Assert.True(notified);
     }
 
+    private static MouseViewModel CreateMouseViewModel(
+        ModelingEnv env,
+        out ProjectService projectService)
+    {
+        projectService = new ProjectService(new UiSettings(), new ModelingSettings(), env, new DockLayoutService());
+        var fileService = new ProjectFileService(new FileDialogService(), projectService);
+        return new MouseViewModel(new FakeTranslationService(), env, fileService);
+    }
+
     [Fact]
-    public void MouseViewModelAppliesEditsToSharedModel()
+    public void MouseViewModelKeepsDraftOutOfModelUntilSave()
     {
         var env = new ModelingEnv(new MatrixRandomizer());
-        using var vm = new MouseViewModel(new FakeTranslationService(), env);
+        using var vm = CreateMouseViewModel(env, out _);
 
-        Assert.Equal(VirtualMouse.DefaultCpiDpi, vm.CpiDpi);
+        vm.CpiDpi = "1600";
 
-        vm.CpiDpi = 1600;
-        Assert.Equal(1600, env.Mouse.CpiDpi);
-        Assert.Equal(1600, vm.CpiDpi);
+        Assert.Equal(VirtualMouse.DefaultCpiDpi, env.Mouse.CpiDpi);
+        Assert.True(vm.HasChanges);
+        Assert.True(vm.IsValid);
+    }
 
-        vm.CpiDpi = 0;
-        Assert.Equal(1600, env.Mouse.CpiDpi);
+    [Fact]
+    public void MouseViewModelFlagsUnparsableDraftAndBlocksSave()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
+
+        vm.CpiDpi = "abc";
+
         Assert.True(vm.HasCpiDpiError);
         Assert.False(vm.IsValid);
+        Assert.False(vm.SaveCommand.CanExecute(null));
     }
 
     [Fact]
-    public void MouseViewModelRefreshesOnExternalModelChange()
+    public void MouseViewModelFlagsOutOfRangeDraft()
     {
         var env = new ModelingEnv(new MatrixRandomizer());
-        using var vm = new MouseViewModel(new FakeTranslationService(), env);
+        using var vm = CreateMouseViewModel(env, out _);
+
+        vm.CpiDpi = "99";
+        Assert.True(vm.HasCpiDpiError);
+
+        vm.CpiDpi = "32000";
+        Assert.False(vm.HasCpiDpiError);
+
+        vm.CpiDpi = "32001";
+        Assert.True(vm.HasCpiDpiError);
+    }
+
+    [Fact]
+    public void MouseViewModelSaveAppliesDraftAndClearsChanges()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
+
+        vm.CpiDpi = "1600";
+        vm.MaxAccelerationG = 2.5d.ToString(CultureInfo.CurrentCulture);
+        ((ISettingsSectionViewModel)vm).Save();
+
+        Assert.Equal(1600, env.Mouse.CpiDpi);
+        Assert.Equal(2.5, env.Mouse.MaxAccelerationG);
+        Assert.False(vm.HasChanges);
+        Assert.False(vm.SaveCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task MouseViewModelSavePersistsDraftToProjectFile()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"mouselab-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.Create(path).Close();
+            var env = new ModelingEnv(new MatrixRandomizer());
+            using var vm = CreateMouseViewModel(env, out ProjectService projectService);
+            projectService.SaveTo(path);
+
+            vm.CpiDpi = "1600";
+            vm.SensorFps = "12000";
+            await vm.Save();
+
+            var loadedEnv = new ModelingEnv(new MatrixRandomizer());
+            new ProjectService(new UiSettings(), new ModelingSettings(), loadedEnv, new DockLayoutService())
+                .Load(path);
+            Assert.Equal(1600, loadedEnv.Mouse.CpiDpi);
+            Assert.Equal(12000, loadedEnv.Mouse.SensorFps);
+        }
+        finally
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void MouseViewModelResetReloadsDraftFromModel()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
+
+        vm.CpiDpi = "1600";
+        vm.Reset();
+
+        Assert.Equal("800", vm.CpiDpi);
+        Assert.False(vm.HasChanges);
+        Assert.Equal(VirtualMouse.DefaultCpiDpi, env.Mouse.CpiDpi);
+    }
+
+    [Fact]
+    public void MouseViewModelIgnoresExternalChangeWhileDirty()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
+
+        vm.CpiDpi = "1600";
+        env.Mouse.TrySetCpiDpi(2400);
+
+        Assert.Equal("1600", vm.CpiDpi);
+        vm.Reset();
+        Assert.Equal("2400", vm.CpiDpi);
+    }
+
+    [Fact]
+    public void MouseViewModelFollowsExternalChangeWhenClean()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
 
         env.Mouse.TrySetCpiDpi(2400);
-        env.Mouse.TrySetSearchIntervalPx(32);
 
-        Assert.Equal(2400, vm.CpiDpi);
-        Assert.Equal(32, vm.SearchIntervalPx);
-        Assert.Equal(env.Mouse.MaxSpeedIps, vm.MaxSpeedIps);
-    }
-
-    [Fact]
-    public void DecimalConvertersRoundTripForNumericUpDown()
-    {
-        var intConverter = new DecimalToIntConverter();
-        Assert.Equal(1600m, (decimal)intConverter.Convert(1600, typeof(decimal?), null, CultureInfo.InvariantCulture));
-        Assert.Equal(1600, (int)intConverter.ConvertBack(1600m, typeof(int), null, CultureInfo.InvariantCulture)!);
-
-        var doubleConverter = new DecimalToDoubleConverter();
-        Assert.Equal(10.5m, (decimal)doubleConverter.Convert(10.5d, typeof(decimal?), null, CultureInfo.InvariantCulture));
-        Assert.Equal(10.5d, (double)doubleConverter.ConvertBack(10.5m, typeof(double), null, CultureInfo.InvariantCulture)!);
-    }
-
-    [Fact]
-    public void MouseViewModelResetRestoresValues()
-    {
-        var env = new ModelingEnv(new MatrixRandomizer());
-        using var vm = new MouseViewModel(new FakeTranslationService(), env);
-
-        vm.CpiDpi = 1600;
-        vm.MaxAccelerationG = 2.5d;
-        vm.Reset();
-
-        Assert.Equal(VirtualMouse.DefaultCpiDpi, vm.CpiDpi);
-        Assert.Equal(VirtualMouse.DefaultCpiDpi, env.Mouse.CpiDpi);
-        Assert.Equal(VirtualMouse.DefaultMaxAccelerationG, vm.MaxAccelerationG);
-    }
-
-    [Fact]
-    public void MouseViewModelResetRestoresLastSavedValues()
-    {
-        var env = new ModelingEnv(new MatrixRandomizer());
-        using var vm = new MouseViewModel(new FakeTranslationService(), env);
-
-        vm.CpiDpi = 1600;
-        vm.Save();
-        vm.CpiDpi = 2400;
-        vm.Reset();
-
-        Assert.Equal(1600, vm.CpiDpi);
-        Assert.Equal(1600, env.Mouse.CpiDpi);
+        Assert.Equal("2400", vm.CpiDpi);
+        Assert.False(vm.HasChanges);
     }
 }

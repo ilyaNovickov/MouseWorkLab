@@ -94,6 +94,7 @@
     "SearchIntervalPx": "Search interval, px",
     "MaxSpeedIps": "Max speed, IPS",
     "MaxAccelerationG": "Max acceleration, G",
-    "SensorFps": "Sensor frequency, FPS"
+    "SensorFps": "Sensor frequency, FPS",
+    "Reset": "Reset"
   }
 }

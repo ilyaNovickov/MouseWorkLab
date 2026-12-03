@@ -1,108 +1,148 @@
 using System;
-using System.Collections.Generic;
+using System.ComponentModel;
+using System.Globalization;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
-using MouseLabAvaloniaDesktop.Models.DTO;
+using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Models.Mouse;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using ProTranslate;
 
 namespace MouseLabAvaloniaDesktop.ViewModels.Mouse;
 
-public sealed class MouseViewModel : TranslatedViewModelBase, ISettingsSectionViewModel
+public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsSectionViewModel
 {
+    private static readonly string[] ErrorProperties =
+    [
+        nameof(HasCpiDpiError),
+        nameof(HasPollingIntervalMsError),
+        nameof(HasNativeSensorResolutionPpiError),
+        nameof(HasSensorResolutionPxError),
+        nameof(HasTemplateSizePxError),
+        nameof(HasSearchIntervalPxError),
+        nameof(HasMaxAccelerationGError),
+        nameof(HasSensorFpsError)
+    ];
+
     private readonly VirtualMouse _mouse;
-    private MouseDto _savedState;
+    private readonly ProjectFileService _fileService;
 
-    private int _cpiDpi;
-    private int _pollingIntervalMs;
-    private int _nativeSensorResolutionPpi;
-    private int _sensorResolutionPx;
-    private int _templateSizePx;
-    private int _searchIntervalPx;
-    private double _maxAccelerationG;
-    private int _sensorFps;
+    private string _cpiDpi = string.Empty;
+    private string _pollingIntervalMs = string.Empty;
+    private string _nativeSensorResolutionPpi = string.Empty;
+    private string _sensorResolutionPx = string.Empty;
+    private string _templateSizePx = string.Empty;
+    private string _searchIntervalPx = string.Empty;
+    private string _maxAccelerationG = string.Empty;
+    private string _sensorFps = string.Empty;
 
-    public MouseViewModel(ITranslationService translation, ModelingEnv modelingEnv)
+    private bool _hasChanges;
+    private bool _loading;
+
+    public MouseViewModel(
+        ITranslationService translation,
+        ModelingEnv modelingEnv,
+        ProjectFileService fileService)
         : base(translation)
     {
         _mouse = modelingEnv.Mouse;
-        _savedState = _mouse.ToDto();
+        _fileService = fileService;
+        LoadDrafts();
         _mouse.PropertyChanged += Mouse_PropertyChanged;
-        SyncFromModel();
     }
 
-    public int CpiDpi
+    public string CpiDpi
     {
         get => _cpiDpi;
-        set => TrySet(value, _mouse.TrySetCpiDpi, nameof(CpiDpi), ref _cpiDpi);
+        set => SetDraft(ref _cpiDpi, value, nameof(CpiDpi));
     }
 
-    public int PollingIntervalMs
+    public string PollingIntervalMs
     {
         get => _pollingIntervalMs;
-        set => TrySet(value, _mouse.TrySetPollingIntervalMs, nameof(PollingIntervalMs), ref _pollingIntervalMs);
+        set => SetDraft(ref _pollingIntervalMs, value, nameof(PollingIntervalMs));
     }
 
-    public int NativeSensorResolutionPpi
+    public string NativeSensorResolutionPpi
     {
         get => _nativeSensorResolutionPpi;
-        set => TrySet(value, _mouse.TrySetNativeSensorResolutionPpi,
-                      nameof(NativeSensorResolutionPpi), ref _nativeSensorResolutionPpi);
+        set => SetDraft(ref _nativeSensorResolutionPpi, value, nameof(NativeSensorResolutionPpi));
     }
 
-    public int SensorResolutionPx
+    public string SensorResolutionPx
     {
         get => _sensorResolutionPx;
-        set => TrySet(value, _mouse.TrySetSensorResolutionPx, nameof(SensorResolutionPx), ref _sensorResolutionPx);
+        set => SetDraft(ref _sensorResolutionPx, value, nameof(SensorResolutionPx));
     }
 
-    public int TemplateSizePx
+    public string TemplateSizePx
     {
         get => _templateSizePx;
-        set => TrySet(value, _mouse.TrySetTemplateSizePx, nameof(TemplateSizePx), ref _templateSizePx);
+        set => SetDraft(ref _templateSizePx, value, nameof(TemplateSizePx));
     }
 
-    public int SearchIntervalPx
+    public string SearchIntervalPx
     {
         get => _searchIntervalPx;
-        set => TrySet(value, _mouse.TrySetSearchIntervalPx, nameof(SearchIntervalPx), ref _searchIntervalPx);
+        set => SetDraft(ref _searchIntervalPx, value, nameof(SearchIntervalPx));
     }
 
-    public double MaxAccelerationG
+    public string MaxAccelerationG
     {
         get => _maxAccelerationG;
-        set => TrySet(value, _mouse.TrySetMaxAccelerationG, nameof(MaxAccelerationG), ref _maxAccelerationG);
+        set => SetDraft(ref _maxAccelerationG, value, nameof(MaxAccelerationG));
     }
 
-    public int SensorFps
+    public string SensorFps
     {
         get => _sensorFps;
-        set => TrySet(value, _mouse.TrySetSensorFps, nameof(SensorFps), ref _sensorFps);
+        set => SetDraft(ref _sensorFps, value, nameof(SensorFps));
     }
 
     public double MaxSpeedIps => _mouse.MaxSpeedIps;
 
-    public bool IsValid => _mouse.IsValid;
+    public bool HasChanges => _hasChanges;
 
-    public bool HasCpiDpiError => _mouse.HasCpiDpiError;
+    public bool IsValid => !HasCpiDpiError && !HasPollingIntervalMsError
+        && !HasNativeSensorResolutionPpiError && !HasSensorResolutionPxError
+        && !HasTemplateSizePxError && !HasSearchIntervalPxError
+        && !HasMaxAccelerationGError && !HasSensorFpsError;
 
-    public bool HasPollingIntervalMsError => _mouse.HasPollingIntervalMsError;
+    public bool HasCpiDpiError => !TryValidateInt(_cpiDpi, VirtualMouse.IsValidCpiDpi, out _);
 
-    public bool HasNativeSensorResolutionPpiError => _mouse.HasNativeSensorResolutionPpiError;
+    public bool HasPollingIntervalMsError =>
+        !TryValidateInt(_pollingIntervalMs, VirtualMouse.IsValidPollingIntervalMs, out _);
 
-    public bool HasSensorResolutionPxError => _mouse.HasSensorResolutionPxError;
+    public bool HasNativeSensorResolutionPpiError =>
+        !TryValidateInt(_nativeSensorResolutionPpi, VirtualMouse.IsValidNativeSensorResolutionPpi, out _);
 
-    public bool HasTemplateSizePxError => _mouse.HasTemplateSizePxError;
+    public bool HasSensorResolutionPxError =>
+        !TryValidateInt(_sensorResolutionPx, VirtualMouse.IsValidSensorResolutionPx, out _);
 
-    public bool HasSearchIntervalPxError => _mouse.HasSearchIntervalPxError;
+    public bool HasTemplateSizePxError =>
+        !TryValidateInt(_templateSizePx, VirtualMouse.IsValidTemplateSizePx, out _);
 
-    public bool HasMaxAccelerationGError => _mouse.HasMaxAccelerationGError;
+    public bool HasSearchIntervalPxError =>
+        !TryValidateInt(_searchIntervalPx, VirtualMouse.IsValidSearchIntervalPx, out _);
 
-    public bool HasSensorFpsError => _mouse.HasSensorFpsError;
+    public bool HasMaxAccelerationGError =>
+        !TryValidateDouble(_maxAccelerationG, VirtualMouse.IsValidMaxAccelerationG, out _);
 
-    public void Save() => _savedState = _mouse.ToDto();
+    public bool HasSensorFpsError => !TryValidateInt(_sensorFps, VirtualMouse.IsValidSensorFps, out _);
 
-    public void Reset() => _mouse.LoadDto(_savedState);
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    public async Task Save()
+    {
+        ApplyToModel();
+        await _fileService.SaveAsync(T("FileDialog.SaveProjectTitle"), T("FileDialog.JsonFilter"));
+    }
+
+    [RelayCommand(CanExecute = nameof(CanReset))]
+    public void Reset() => LoadDrafts();
+
+    void ISettingsSectionViewModel.Save() => ApplyToModel();
+
+    void ISettingsSectionViewModel.Reset() => LoadDrafts();
 
     protected override void Dispose(bool disposing)
     {
@@ -112,89 +152,114 @@ public sealed class MouseViewModel : TranslatedViewModelBase, ISettingsSectionVi
         base.Dispose(disposing);
     }
 
-    private void TrySet<T>(T value, Func<T, bool> trySetModel, string propertyName, ref T field)
+    private bool CanSave() => HasChanges && IsValid;
+
+    private bool CanReset() => HasChanges;
+
+    private void ApplyToModel()
     {
-        if (EqualityComparer<T>.Default.Equals(value, field))
+        if (!CanSave())
             return;
 
-        if (trySetModel(value))
-            SetProperty(ref field, value);
-        else
-            OnPropertyChanged(propertyName);
+        _loading = true;
+        _mouse.TrySetCpiDpi(ParseInt(_cpiDpi));
+        _mouse.TrySetPollingIntervalMs(ParseInt(_pollingIntervalMs));
+        _mouse.TrySetNativeSensorResolutionPpi(ParseInt(_nativeSensorResolutionPpi));
+        _mouse.TrySetSensorResolutionPx(ParseInt(_sensorResolutionPx));
+        _mouse.TrySetTemplateSizePx(ParseInt(_templateSizePx));
+        _mouse.TrySetSearchIntervalPx(ParseInt(_searchIntervalPx));
+        _mouse.TrySetMaxAccelerationG(ParseDouble(_maxAccelerationG));
+        _mouse.TrySetSensorFps(ParseInt(_sensorFps));
+        _loading = false;
+
+        LoadDrafts();
     }
 
-    private void Mouse_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void LoadDrafts()
     {
-        switch (e.PropertyName)
-        {
-            case nameof(VirtualMouse.CpiDpi):
-                SetProperty(ref _cpiDpi, _mouse.CpiDpi, nameof(CpiDpi));
-                break;
-            case nameof(VirtualMouse.PollingIntervalMs):
-                SetProperty(ref _pollingIntervalMs, _mouse.PollingIntervalMs, nameof(PollingIntervalMs));
-                break;
-            case nameof(VirtualMouse.NativeSensorResolutionPpi):
-                SetProperty(ref _nativeSensorResolutionPpi, _mouse.NativeSensorResolutionPpi,
-                            nameof(NativeSensorResolutionPpi));
-                break;
-            case nameof(VirtualMouse.SensorResolutionPx):
-                SetProperty(ref _sensorResolutionPx, _mouse.SensorResolutionPx, nameof(SensorResolutionPx));
-                break;
-            case nameof(VirtualMouse.TemplateSizePx):
-                SetProperty(ref _templateSizePx, _mouse.TemplateSizePx, nameof(TemplateSizePx));
-                break;
-            case nameof(VirtualMouse.SearchIntervalPx):
-                SetProperty(ref _searchIntervalPx, _mouse.SearchIntervalPx, nameof(SearchIntervalPx));
-                break;
-            case nameof(VirtualMouse.MaxAccelerationG):
-                SetProperty(ref _maxAccelerationG, _mouse.MaxAccelerationG, nameof(MaxAccelerationG));
-                break;
-            case nameof(VirtualMouse.SensorFps):
-                SetProperty(ref _sensorFps, _mouse.SensorFps, nameof(SensorFps));
-                break;
-            case nameof(VirtualMouse.MaxSpeedIps):
-                OnPropertyChanged(nameof(MaxSpeedIps));
-                break;
-            case nameof(VirtualMouse.IsValid):
-                OnPropertyChanged(nameof(IsValid));
-                break;
-            case nameof(VirtualMouse.HasCpiDpiError):
-                OnPropertyChanged(nameof(HasCpiDpiError));
-                break;
-            case nameof(VirtualMouse.HasPollingIntervalMsError):
-                OnPropertyChanged(nameof(HasPollingIntervalMsError));
-                break;
-            case nameof(VirtualMouse.HasNativeSensorResolutionPpiError):
-                OnPropertyChanged(nameof(HasNativeSensorResolutionPpiError));
-                break;
-            case nameof(VirtualMouse.HasSensorResolutionPxError):
-                OnPropertyChanged(nameof(HasSensorResolutionPxError));
-                break;
-            case nameof(VirtualMouse.HasTemplateSizePxError):
-                OnPropertyChanged(nameof(HasTemplateSizePxError));
-                break;
-            case nameof(VirtualMouse.HasSearchIntervalPxError):
-                OnPropertyChanged(nameof(HasSearchIntervalPxError));
-                break;
-            case nameof(VirtualMouse.HasMaxAccelerationGError):
-                OnPropertyChanged(nameof(HasMaxAccelerationGError));
-                break;
-            case nameof(VirtualMouse.HasSensorFpsError):
-                OnPropertyChanged(nameof(HasSensorFpsError));
-                break;
-        }
-    }
-
-    private void SyncFromModel()
-    {
-        SetProperty(ref _cpiDpi, _mouse.CpiDpi, nameof(CpiDpi));
-        SetProperty(ref _pollingIntervalMs, _mouse.PollingIntervalMs, nameof(PollingIntervalMs));
-        SetProperty(ref _nativeSensorResolutionPpi, _mouse.NativeSensorResolutionPpi,
+        _loading = true;
+        SetProperty(ref _cpiDpi, _mouse.CpiDpi.ToString(CultureInfo.CurrentCulture), nameof(CpiDpi));
+        SetProperty(ref _pollingIntervalMs, _mouse.PollingIntervalMs.ToString(CultureInfo.CurrentCulture),
+                    nameof(PollingIntervalMs));
+        SetProperty(ref _nativeSensorResolutionPpi,
+                    _mouse.NativeSensorResolutionPpi.ToString(CultureInfo.CurrentCulture),
                     nameof(NativeSensorResolutionPpi));
-        SetProperty(ref _sensorResolutionPx, _mouse.SensorResolutionPx, nameof(SensorResolutionPx));
-        SetProperty(ref _templateSizePx, _mouse.TemplateSizePx, nameof(TemplateSizePx));
-        SetProperty(ref _searchIntervalPx, _mouse.SearchIntervalPx, nameof(SearchIntervalPx));
-        SetProperty(ref _maxAccelerationG, _mouse.MaxAccelerationG, nameof(MaxAccelerationG));
-        SetProperty(ref _sensorFps, _mouse.SensorFps, nameof(SensorFps));
+        SetProperty(ref _sensorResolutionPx, _mouse.SensorResolutionPx.ToString(CultureInfo.CurrentCulture),
+                    nameof(SensorResolutionPx));
+        SetProperty(ref _templateSizePx, _mouse.TemplateSizePx.ToString(CultureInfo.CurrentCulture),
+                    nameof(TemplateSizePx));
+        SetProperty(ref _searchIntervalPx, _mouse.SearchIntervalPx.ToString(CultureInfo.CurrentCulture),
+                    nameof(SearchIntervalPx));
+        SetProperty(ref _maxAccelerationG, _mouse.MaxAccelerationG.ToString(CultureInfo.CurrentCulture),
+                    nameof(MaxAccelerationG));
+        SetProperty(ref _sensorFps, _mouse.SensorFps.ToString(CultureInfo.CurrentCulture), nameof(SensorFps));
+        _loading = false;
+
+        RefreshState();
+    }
+
+    private void SetDraft(ref string field, string? value, string propertyName)
+    {
+        if (_loading || !SetProperty(ref field, value ?? string.Empty, propertyName))
+            return;
+
+        RefreshState();
+    }
+
+    private void RefreshState()
+    {
+        SetProperty(ref _hasChanges, ComputeHasChanges(), nameof(HasChanges));
+        OnPropertyChanged(nameof(IsValid));
+        foreach (string propertyName in ErrorProperties)
+            OnPropertyChanged(propertyName);
+
+        SaveCommand.NotifyCanExecuteChanged();
+        ResetCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool ComputeHasChanges() =>
+        IsIntDraftChanged(_cpiDpi, _mouse.CpiDpi, VirtualMouse.IsValidCpiDpi)
+        || IsIntDraftChanged(_pollingIntervalMs, _mouse.PollingIntervalMs,
+                             VirtualMouse.IsValidPollingIntervalMs)
+        || IsIntDraftChanged(_nativeSensorResolutionPpi, _mouse.NativeSensorResolutionPpi,
+                             VirtualMouse.IsValidNativeSensorResolutionPpi)
+        || IsIntDraftChanged(_sensorResolutionPx, _mouse.SensorResolutionPx,
+                             VirtualMouse.IsValidSensorResolutionPx)
+        || IsIntDraftChanged(_templateSizePx, _mouse.TemplateSizePx, VirtualMouse.IsValidTemplateSizePx)
+        || IsIntDraftChanged(_searchIntervalPx, _mouse.SearchIntervalPx,
+                             VirtualMouse.IsValidSearchIntervalPx)
+        || IsDoubleDraftChanged(_maxAccelerationG, _mouse.MaxAccelerationG,
+                                VirtualMouse.IsValidMaxAccelerationG)
+        || IsIntDraftChanged(_sensorFps, _mouse.SensorFps, VirtualMouse.IsValidSensorFps);
+
+    private static bool IsIntDraftChanged(string text, int current, Func<int, bool> isValid) =>
+        !TryValidateInt(text, isValid, out int value) || value != current;
+
+    private static bool IsDoubleDraftChanged(string text, double current, Func<double, bool> isValid) =>
+        !TryValidateDouble(text, isValid, out double value) || value != current;
+
+    private static bool TryValidateInt(string? text, Func<int, bool> isValid, out int value) =>
+        int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out value) && isValid(value);
+
+    private static bool TryValidateDouble(string? text, Func<double, bool> isValid, out double value) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value) && isValid(value);
+
+    private static int ParseInt(string text) =>
+        int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out int value) ? value : 0;
+
+    private static double ParseDouble(string text) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out double value) ? value : 0d;
+
+    private void Mouse_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_loading)
+            return;
+
+        if (HasChanges)
+            RefreshState();
+        else
+            LoadDrafts();
+
+        OnPropertyChanged(nameof(MaxSpeedIps));
     }
 }
