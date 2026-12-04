@@ -48,6 +48,14 @@ public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsS
         _mouse = modelingEnv.Mouse;
         _fileService = fileService;
         LoadDrafts();
+        InitialCpiDpi = _mouse.CpiDpi;
+        InitialPollingIntervalMs = _mouse.PollingIntervalMs;
+        InitialNativeSensorResolutionPpi = _mouse.NativeSensorResolutionPpi;
+        InitialSensorResolutionPx = _mouse.SensorResolutionPx;
+        InitialTemplateSizePx = _mouse.TemplateSizePx;
+        InitialSearchIntervalPx = _mouse.SearchIntervalPx;
+        InitialMaxAccelerationG = (decimal)_mouse.MaxAccelerationG;
+        InitialSensorFps = _mouse.SensorFps;
         _mouse.PropertyChanged += Mouse_PropertyChanged;
     }
 
@@ -100,6 +108,22 @@ public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsS
     }
 
     public double MaxSpeedIps => _mouse.MaxSpeedIps;
+
+    public decimal? InitialCpiDpi { get; }
+
+    public decimal? InitialPollingIntervalMs { get; }
+
+    public decimal? InitialNativeSensorResolutionPpi { get; }
+
+    public decimal? InitialSensorResolutionPx { get; }
+
+    public decimal? InitialTemplateSizePx { get; }
+
+    public decimal? InitialSearchIntervalPx { get; }
+
+    public decimal? InitialMaxAccelerationG { get; }
+
+    public decimal? InitialSensorFps { get; }
 
     public bool HasChanges => _hasChanges;
 

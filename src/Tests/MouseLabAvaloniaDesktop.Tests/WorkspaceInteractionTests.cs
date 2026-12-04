@@ -1071,6 +1071,22 @@ public class WorkspaceInteractionTests
     }
 
     [Fact]
+    public void MouseViewModelExposesInitialValuesForNumericUpDownSeeding()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
+
+        Assert.Equal(800m, vm.InitialCpiDpi!.Value);
+        Assert.Equal(8m, vm.InitialPollingIntervalMs!.Value);
+        Assert.Equal(500m, vm.InitialNativeSensorResolutionPpi!.Value);
+        Assert.Equal(30m, vm.InitialSensorResolutionPx!.Value);
+        Assert.Equal(30m, vm.InitialTemplateSizePx!.Value);
+        Assert.Equal(16m, vm.InitialSearchIntervalPx!.Value);
+        Assert.Equal(10m, vm.InitialMaxAccelerationG!.Value);
+        Assert.Equal(6000m, vm.InitialSensorFps!.Value);
+    }
+
+    [Fact]
     public void MouseViewModelKeepsDraftOutOfModelUntilSave()
     {
         var env = new ModelingEnv(new MatrixRandomizer());

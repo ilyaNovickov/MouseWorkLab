@@ -19,48 +19,56 @@
         <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
                    Text="{Binding Strings.MouseCpiDpi}" />
         <NumericUpDown Grid.Row="0" Grid.Column="1" Minimum="100" Maximum="32000" Increment="1"
+                       Value="{Binding InitialCpiDpi, Mode=OneWay}"
                        Classes.error="{Binding HasCpiDpiError}"
                        Text="{Binding CpiDpi, Mode=TwoWay}" />
 
         <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
                    Text="{Binding Strings.MousePollingIntervalMs}" />
         <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="1000" Increment="1"
+                       Value="{Binding InitialPollingIntervalMs, Mode=OneWay}"
                        Classes.error="{Binding HasPollingIntervalMsError}"
                        Text="{Binding PollingIntervalMs, Mode=TwoWay}" />
 
         <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
                    Text="{Binding Strings.MouseNativeSensorResolutionPpi}" />
         <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="100000" Increment="1"
+                       Value="{Binding InitialNativeSensorResolutionPpi, Mode=OneWay}"
                        Classes.error="{Binding HasNativeSensorResolutionPpiError}"
                        Text="{Binding NativeSensorResolutionPpi, Mode=TwoWay}" />
 
         <TextBlock Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
                    Text="{Binding Strings.MouseSensorResolutionPx}" />
         <NumericUpDown Grid.Row="3" Grid.Column="1" Minimum="1" Maximum="10000" Increment="1"
+                       Value="{Binding InitialSensorResolutionPx, Mode=OneWay}"
                        Classes.error="{Binding HasSensorResolutionPxError}"
                        Text="{Binding SensorResolutionPx, Mode=TwoWay}" />
 
         <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
                    Text="{Binding Strings.MouseTemplateSizePx}" />
         <NumericUpDown Grid.Row="4" Grid.Column="1" Minimum="1" Maximum="10000" Increment="1"
+                       Value="{Binding InitialTemplateSizePx, Mode=OneWay}"
                        Classes.error="{Binding HasTemplateSizePxError}"
                        Text="{Binding TemplateSizePx, Mode=TwoWay}" />
 
         <TextBlock Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
                    Text="{Binding Strings.MouseSearchIntervalPx}" />
         <NumericUpDown Grid.Row="5" Grid.Column="1" Minimum="1" Maximum="10000" Increment="1"
+                       Value="{Binding InitialSearchIntervalPx, Mode=OneWay}"
                        Classes.error="{Binding HasSearchIntervalPxError}"
                        Text="{Binding SearchIntervalPx, Mode=TwoWay}" />
 
         <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
                    Text="{Binding Strings.MouseMaxAccelerationG}" />
         <NumericUpDown Grid.Row="6" Grid.Column="1" Minimum="0.1" Maximum="100" Increment="0.1"
+                       Value="{Binding InitialMaxAccelerationG, Mode=OneWay}"
                        Classes.error="{Binding HasMaxAccelerationGError}"
                        Text="{Binding MaxAccelerationG, Mode=TwoWay}" />
 
         <TextBlock Grid.Row="7" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,6,2"
                    Text="{Binding Strings.MouseSensorFps}" />
         <NumericUpDown Grid.Row="7" Grid.Column="1" Minimum="1" Maximum="100000" Increment="1"
+                       Value="{Binding InitialSensorFps, Mode=OneWay}"
                        Classes.error="{Binding HasSensorFpsError}"
                        Text="{Binding SensorFps, Mode=TwoWay}" />
 
