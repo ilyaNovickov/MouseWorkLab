@@ -200,7 +200,16 @@ public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsS
 
     private void SetDraft(ref string field, string? value, string propertyName)
     {
-        if (_loading || !SetProperty(ref field, value ?? string.Empty, propertyName))
+        if (_loading)
+            return;
+
+        if (value is null)
+        {
+            OnPropertyChanged(propertyName);
+            return;
+        }
+
+        if (!SetProperty(ref field, value, propertyName))
             return;
 
         RefreshState();

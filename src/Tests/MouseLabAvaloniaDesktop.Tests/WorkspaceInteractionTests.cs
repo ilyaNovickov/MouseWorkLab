@@ -1050,6 +1050,27 @@ public class WorkspaceInteractionTests
     }
 
     [Fact]
+    public void MouseViewModelIgnoresNullTextFromControlInitialization()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
+
+        bool notified = false;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MouseViewModel.CpiDpi))
+                notified = true;
+        };
+
+        vm.CpiDpi = null!;
+
+        Assert.Equal("800", vm.CpiDpi);
+        Assert.True(notified);
+        Assert.False(vm.HasCpiDpiError);
+        Assert.False(vm.HasChanges);
+    }
+
+    [Fact]
     public void MouseViewModelKeepsDraftOutOfModelUntilSave()
     {
         var env = new ModelingEnv(new MatrixRandomizer());
