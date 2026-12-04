@@ -17,6 +17,7 @@ using System.Collections.Specialized;
 using Avalonia.Controls.PanAndZoom;
 using Vector = Avalonia.Vector;
 using System.Linq;
+using System.Diagnostics;
 
 namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
 {
@@ -34,7 +35,8 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             ModelingEnv modelingEnv,
             ModelingSettings modelingSettings
             ) : base(translation)
-        {;
+        {
+            ;
             _modelingEnv = modelingEnv;
             _modelingSettings = modelingSettings;
 
@@ -217,12 +219,18 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
         [RelayCommand]
         private async Task GenerateWorktop()
         {
+            Stopwatch sw = new();
+            sw.Start();
+
             await Task.Run(() =>
             {
                 _modelingEnv.GenerateNewWorktop(
                     _modelingSettings.WorktopResolution,
                     parsedSeed);
             });
+
+            sw.Stop();
+            Debug.WriteLine($"Generated new worktop : {sw.ElapsedMilliseconds} ms");
 
             OnWorktopChanged();
         }
