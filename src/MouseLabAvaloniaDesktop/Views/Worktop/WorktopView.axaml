@@ -31,16 +31,14 @@
             <Setter Property="Margin" Value="2,1,1,2" />
         </Style>
     </UserControl.Styles>
-
-
-    <ScrollViewer MinHeight="200" MinWidth="600"
-                  VerticalScrollBarVisibility="Disabled"
-                  HorizontalScrollBarVisibility="Auto" 
-                  Padding="0,0,20,0">
     
 
     <DockPanel LastChildFill="True">
-        <Border DockPanel.Dock="Top">
+
+<ScrollViewer DockPanel.Dock="Top" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+    <StackPanel Orientation="Vertical">
+
+        <Border >
             <StackPanel Orientation="Horizontal">
             <RadioButton Theme="{StaticResource WorkspaceModeButtonTheme}"
                          GroupName="WorkspaceMode"
@@ -110,8 +108,14 @@
                 <Button Content="Сброс" Classes="controlling"/>
             </StackPanel>
         </Border>
+</StackPanel>
+    </ScrollViewer>
 
-        <Border DockPanel.Dock="Bottom"
+<ScrollViewer DockPanel.Dock="Bottom" VerticalScrollBarVisibility="Disabled"
+              HorizontalScrollBarVisibility="Auto">
+
+
+        <Border 
                 Margin="5,5,5,5"
                 BorderBrush="Red"
                 BorderThickness="0">
@@ -179,8 +183,11 @@
                            IsVisible="{Binding IsSeedInvalid}" />
             </Grid>
         </Border>
+
+            </ScrollViewer>
+
         <ScrollViewer VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Auto">
+                      HorizontalScrollBarVisibility="Auto" MinWidth="30" MinHeight="30">
             <paz:ZoomBorder Name="zoomBorder"
                             PanButton="{Binding PanButton}"
                             DoubleClickZoomMode="None"
@@ -253,7 +260,5 @@
             </paz:ZoomBorder>
         </ScrollViewer>
     </DockPanel>
-
-    </ScrollViewer>
 
 </UserControl>
