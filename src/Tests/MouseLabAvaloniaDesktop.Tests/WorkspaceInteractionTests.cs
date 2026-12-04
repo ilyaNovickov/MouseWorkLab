@@ -1087,6 +1087,25 @@ public class WorkspaceInteractionTests
     }
 
     [Fact]
+    public void MouseViewModelNotifiesMaxSpeedIpsAfterSave()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
+        bool notified = false;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MouseViewModel.MaxSpeedIps))
+                notified = true;
+        };
+
+        vm.SearchIntervalPx = "32";
+        ((ISettingsSectionViewModel)vm).Save();
+
+        Assert.True(notified);
+        Assert.Equal(384d, vm.MaxSpeedIps);
+    }
+
+    [Fact]
     public void MouseViewModelKeepsDraftOutOfModelUntilSave()
     {
         var env = new ModelingEnv(new MatrixRandomizer());

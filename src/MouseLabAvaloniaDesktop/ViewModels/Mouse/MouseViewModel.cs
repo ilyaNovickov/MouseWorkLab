@@ -197,6 +197,7 @@ public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsS
         _loading = false;
 
         LoadDrafts();
+        OnPropertyChanged(nameof(MaxSpeedIps));
     }
 
     private void LoadDrafts()
