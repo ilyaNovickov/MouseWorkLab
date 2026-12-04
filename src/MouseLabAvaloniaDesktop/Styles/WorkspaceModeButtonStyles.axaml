@@ -5,10 +5,10 @@
       <Setter Property="Width" Value="80" />
       <Setter Property="Height" Value="56" />
       <Setter Property="Padding" Value="4" />
-      <Setter Property="Background" Value="#FFFAFAFA" />
-      <Setter Property="BorderBrush" Value="#FFB8C4D0" />
+      <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="#FF202830" />
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
       <Setter Property="Template">
         <ControlTemplate>
           <Border Name="root"
@@ -27,17 +27,17 @@
         </ControlTemplate>
       </Setter>
       <Style Selector="^:pointerover /template/ Border#root">
-        <Setter Property="BorderBrush" Value="#FF3D7EFF" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
       </Style>
       <Style Selector="^:pressed /template/ Border#root">
-        <Setter Property="Background" Value="#FFE3ECFA" />
+        <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundBaseMediumLowBrush}" />
       </Style>
       <Style Selector="^:checked /template/ Border#root">
-        <Setter Property="Background" Value="#FF3D7EFF" />
-        <Setter Property="BorderBrush" Value="#FF3D7EFF" />
+        <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
       </Style>
       <Style Selector="^:checked /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundChromeWhiteBrush}" />
       </Style>
     </ControlTheme>
   </Styles.Resources>
