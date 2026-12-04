@@ -3,12 +3,19 @@
              xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
              x:Class="MouseLabAvaloniaDesktop.Views.NodeListView"
              x:DataType="vm:NodeListViewModel">
-    <DockPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto">
+
+    <DockPanel LastChildFill="True">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="4">
             <Button Content="Добавить" Command="{Binding AddNodeCommand}" />
             <Button Content="Удалить" Command="{Binding DeleteNodeCommand}" />
         </StackPanel>
-        <ListBox ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}">
+        <ListBox ItemsSource="{Binding Nodes}" SelectedItem="{Binding SelectedNode}" 
+                 BorderBrush="#FF3D7EFF" 
+                 BorderThickness="1"
+                 CornerRadius="3"
+                 Margin="2,2,2,2">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <TextBlock Text="{Binding Label}" />
@@ -16,4 +23,7 @@
             </ListBox.ItemTemplate>
         </ListBox>
     </DockPanel>
+
+    </ScrollViewer>
+
 </UserControl>

@@ -3,7 +3,15 @@
              xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
              x:Class="MouseLabAvaloniaDesktop.Views.ConnectionListView"
              x:DataType="vm:ConnectionListViewModel">
-    <ListBox ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}">
+
+<ScrollViewer HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto">
+
+    <ListBox ItemsSource="{Binding Connections}" SelectedItem="{Binding SelectedConnection}"
+             BorderBrush="#FF3D7EFF" 
+             BorderThickness="1"
+             CornerRadius="3"
+             Margin="2,2,2,2">
         <ListBox.ItemTemplate>
             <DataTemplate>
                 <StackPanel Orientation="Horizontal" Spacing="2">
@@ -14,4 +22,7 @@
             </DataTemplate>
         </ListBox.ItemTemplate>
     </ListBox>
+
+    </ScrollViewer>
+
 </UserControl>
