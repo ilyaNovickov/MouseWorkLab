@@ -1,4 +1,5 @@
 {
+    "dotnet.dotnetPath": "/usr/share/dotnet/dotnet",
     "dotnet.defaultSolution": "MouseLabSolution.slnx",
     "[csharp]": {
         "editor.defaultFormatter": "ms-dotnettools.csharp",
