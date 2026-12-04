@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450"
              xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop"
              xmlns:vmN="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore"
              xmlns:paz="using:Avalonia.Controls.PanAndZoom"
@@ -24,12 +24,27 @@
             <Setter Property="Background" Value="#FF3D7EFF"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
+        <Style Selector="RadioButton.modes">
+            <Setter Property="Margin" Value="2,3,2,3" />
+        </Style>
+        <Style Selector="Button.controlling">
+            <Setter Property="Margin" Value="2,1,1,2" />
+        </Style>
     </UserControl.Styles>
+
+
+    <ScrollViewer MinHeight="200" MinWidth="600"
+                  VerticalScrollBarVisibility="Disabled"
+                  HorizontalScrollBarVisibility="Auto" 
+                  Padding="0,0,20,0">
+    
+
     <DockPanel LastChildFill="True">
         <Border DockPanel.Dock="Top">
             <StackPanel Orientation="Horizontal">
             <RadioButton Theme="{StaticResource WorkspaceModeButtonTheme}"
                          GroupName="WorkspaceMode"
+                         Classes="modes"
                          IsChecked="{Binding IsPanOnlyMode, Mode=TwoWay}"
                          ToolTip.Tip="{Binding Strings.WorktopModePanOnlyTip}">
                 <StackPanel Orientation="Vertical" Spacing="2" HorizontalAlignment="Center">
@@ -39,6 +54,7 @@
             </RadioButton>
             <RadioButton Theme="{StaticResource WorkspaceModeButtonTheme}"
                          GroupName="WorkspaceMode"
+                         Classes="modes"
                          IsChecked="{Binding IsSelectAndMoveMode, Mode=TwoWay}"
                          ToolTip.Tip="{Binding Strings.WorktopModeSelectAndMoveTip}">
                 <StackPanel Orientation="Vertical" Spacing="2" HorizontalAlignment="Center">
@@ -48,6 +64,7 @@
             </RadioButton>
             <RadioButton Theme="{StaticResource WorkspaceModeButtonTheme}"
                          GroupName="WorkspaceMode"
+                         Classes="modes"
                          IsChecked="{Binding IsDeleteMode, Mode=TwoWay}"
                          ToolTip.Tip="{Binding Strings.WorktopModeDeleteTip}">
                 <StackPanel Orientation="Vertical" Spacing="2" HorizontalAlignment="Center">
@@ -57,6 +74,7 @@
             </RadioButton>
             <RadioButton Theme="{StaticResource WorkspaceModeButtonTheme}"
                          GroupName="WorkspaceMode"
+                         Classes="modes"
                          IsChecked="{Binding IsAddMode, Mode=TwoWay}"
                          ToolTip.Tip="{Binding Strings.WorktopModeAddTip}">
                 <StackPanel Orientation="Vertical" Spacing="2" HorizontalAlignment="Center">
@@ -64,6 +82,7 @@
                     <TextBlock Text="Добавление" />
                 </StackPanel>
             </RadioButton>
+            <!--
             <TextBlock Classes="center"
                        Text="{Binding Strings.WorktopConnectionKind}" />
             <ComboBox ItemsSource="{Binding ConnectionKindOptions}"
@@ -80,8 +99,18 @@
                     Content="Снимок"
                     IsVisible="False"
                     Click="SaveDebugImage_Click" />
+            -->
             </StackPanel>
         </Border>
+
+        <Border DockPanel.Dock="Top">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Запуск" Classes="controlling" />
+                <Button Content="Пауза" Classes="controlling"/>
+                <Button Content="Сброс" Classes="controlling"/>
+            </StackPanel>
+        </Border>
+
         <Border DockPanel.Dock="Bottom"
                 Margin="5,5,5,5"
                 BorderBrush="Red"
@@ -224,4 +253,7 @@
             </paz:ZoomBorder>
         </ScrollViewer>
     </DockPanel>
+
+    </ScrollViewer>
+
 </UserControl>

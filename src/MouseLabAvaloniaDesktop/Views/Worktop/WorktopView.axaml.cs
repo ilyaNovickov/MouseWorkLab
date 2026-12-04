@@ -28,7 +28,7 @@ namespace MouseLabAvaloniaDesktop.Views
 #endif
                 this.worktop.PropertyChanged += Image_PropertyChanged;
 #if DEBUG
-            saveDebugImageButton.IsVisible = true;
+            //saveDebugImageButton.IsVisible = true;
 #endif
         }
 
