@@ -15,7 +15,11 @@
                   MinHeight="100"
                   VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Auto">
-      <v:MouseView DataContext="{Binding MouseViewModel}" />
+      <StackPanel Orientation="Vertical">
+        <Button Content="{Binding Strings.MouseReset}" 
+                Command="{Binding MouseViewModel.ResetCommand}" />
+        <v:MouseView DataContext="{Binding MouseViewModel}" />
+      </StackPanel>
     </ScrollViewer>
   </GroupBox>
 </UserControl>

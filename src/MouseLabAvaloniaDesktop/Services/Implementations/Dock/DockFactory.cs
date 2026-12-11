@@ -13,6 +13,7 @@ using MouseLabAvaloniaDesktop.ViewModels.Mouse;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 using ProTranslate;
 using ProTranslate.Generated;
+using MouseLabAvaloniaDesktop.ViewModels;
 
 namespace MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 
@@ -151,7 +152,7 @@ public class DockFactory : Factory, IDisposable
     {
         Document doc = CreateWorktopDocument();
         WorktopViewModel worktop = _worktopContext!;
-        MouseViewModel mouse = _serviceProvider.GetRequiredService<MouseViewModel>();
+        MouseToolViewModel mouse = _serviceProvider.GetRequiredService<MouseToolViewModel>();
 
         _mouseTool = CreateTool("Mouse", _mouseTitle.Value, mouse);
         _nodeListTool = CreateTool("NodeList", _nodeListTitle.Value,
