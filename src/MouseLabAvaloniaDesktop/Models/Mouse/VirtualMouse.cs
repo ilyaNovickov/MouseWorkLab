@@ -16,21 +16,21 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
     public const int DefaultSensorFps = 6000;
 
     public const int MinCpiDpi = 100;
-    public const int MaxCpiDpi = 32000;
+    public const int MaxCpiDpi = 32_000;
     public const int MinPollingIntervalMs = 1;
-    public const int MaxPollingIntervalMs = 1000;
+    public const int MaxPollingIntervalMs = 8;
     public const int MinNativeSensorResolutionPpi = 1;
-    public const int MaxNativeSensorResolutionPpi = 100000;
+    public const int MaxNativeSensorResolutionPpi = 2400;
     public const int MinSensorResolutionPx = 1;
-    public const int MaxSensorResolutionPx = 10000;
+    public const int MaxSensorResolutionPx = 128;
     public const int MinTemplateSizePx = 1;
-    public const int MaxTemplateSizePx = 10000;
+    public const int MaxTemplateSizePx = 128;
     public const int MinSearchIntervalPx = 1;
-    public const int MaxSearchIntervalPx = 10000;
+    public const int MaxSearchIntervalPx = 256;
     public const double MinAccelerationG = 0.1d;
     public const double MaxAllowedAccelerationG = 100d;
     public const int MinSensorFps = 1;
-    public const int MaxSensorFps = 100000;
+    public const int MaxSensorFps = 20_000;
 
     private int _cpiDpi = DefaultCpiDpi;
     private int _pollingIntervalMs = DefaultPollingIntervalMs;
