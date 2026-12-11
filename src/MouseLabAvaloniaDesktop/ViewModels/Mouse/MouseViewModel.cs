@@ -109,6 +109,42 @@ public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsS
 
     public double MaxSpeedIps => _mouse.MaxSpeedIps;
 
+    #region MaxMinConst
+
+    public decimal CpiDpiMin => VirtualMouse.MinCpiDpi;
+
+    public decimal CpiDpiMax => VirtualMouse.MaxCpiDpi;
+
+    public decimal PollingIntervalMsMin => VirtualMouse.MinPollingIntervalMs;
+
+    public decimal PollingIntervalMsMax => VirtualMouse.MaxPollingIntervalMs;
+
+    public decimal NativeSensorResolutionPpiMin => VirtualMouse.MinNativeSensorResolutionPpi;
+
+    public decimal NativeSensorResolutionPpiMax => VirtualMouse.MaxNativeSensorResolutionPpi;
+
+    public decimal SensorResolutionPxMin => VirtualMouse.MinSensorResolutionPx;
+
+    public decimal SensorResolutionPxMax => VirtualMouse.MaxSensorResolutionPx;
+
+    public decimal TemplateSizePxMin => VirtualMouse.MinTemplateSizePx;
+
+    public decimal TemplateSizePxMax => VirtualMouse.MaxTemplateSizePx;
+
+    public decimal SearchIntervalPxMin => VirtualMouse.MinSearchIntervalPx;
+
+    public decimal SearchIntervalPxMax => VirtualMouse.MaxSearchIntervalPx;
+
+    public decimal MaxAccelerationGMin => (decimal)VirtualMouse.MinAccelerationG;
+
+    public decimal MaxAccelerationGMax => (decimal)VirtualMouse.MaxAllowedAccelerationG;
+
+    public decimal SensorFpsMin => VirtualMouse.MinSensorFps;
+
+    public decimal SensorFpsMax => VirtualMouse.MaxSensorFps;
+
+    #endregion
+
     public decimal? InitialCpiDpi { get; }
 
     public decimal? InitialPollingIntervalMs { get; }

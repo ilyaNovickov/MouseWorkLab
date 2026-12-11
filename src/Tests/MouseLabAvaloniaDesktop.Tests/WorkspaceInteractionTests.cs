@@ -1087,6 +1087,42 @@ public class WorkspaceInteractionTests
     }
 
     [Fact]
+    public void MouseViewModelExposesLimitsForNumericUpDown()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = CreateMouseViewModel(env, out _);
+
+        Assert.Equal((decimal)VirtualMouse.MinCpiDpi, vm.CpiDpiMin);
+        Assert.Equal((decimal)VirtualMouse.MaxCpiDpi, vm.CpiDpiMax);
+        Assert.Equal((decimal)VirtualMouse.MinPollingIntervalMs, vm.PollingIntervalMsMin);
+        Assert.Equal((decimal)VirtualMouse.MaxPollingIntervalMs, vm.PollingIntervalMsMax);
+        Assert.Equal((decimal)VirtualMouse.MinNativeSensorResolutionPpi, vm.NativeSensorResolutionPpiMin);
+        Assert.Equal((decimal)VirtualMouse.MaxNativeSensorResolutionPpi, vm.NativeSensorResolutionPpiMax);
+        Assert.Equal((decimal)VirtualMouse.MinSensorResolutionPx, vm.SensorResolutionPxMin);
+        Assert.Equal((decimal)VirtualMouse.MaxSensorResolutionPx, vm.SensorResolutionPxMax);
+        Assert.Equal((decimal)VirtualMouse.MinTemplateSizePx, vm.TemplateSizePxMin);
+        Assert.Equal((decimal)VirtualMouse.MaxTemplateSizePx, vm.TemplateSizePxMax);
+        Assert.Equal((decimal)VirtualMouse.MinSearchIntervalPx, vm.SearchIntervalPxMin);
+        Assert.Equal((decimal)VirtualMouse.MaxSearchIntervalPx, vm.SearchIntervalPxMax);
+        Assert.Equal((decimal)VirtualMouse.MinAccelerationG, vm.MaxAccelerationGMin);
+        Assert.Equal((decimal)VirtualMouse.MaxAllowedAccelerationG, vm.MaxAccelerationGMax);
+        Assert.Equal((decimal)VirtualMouse.MinSensorFps, vm.SensorFpsMin);
+        Assert.Equal((decimal)VirtualMouse.MaxSensorFps, vm.SensorFpsMax);
+    }
+
+    [Fact]
+    public void VirtualMouseRejectsAccelerationBelowMinimum()
+    {
+        var mouse = new VirtualMouse();
+
+        Assert.False(mouse.TrySetMaxAccelerationG(VirtualMouse.MinAccelerationG / 2d));
+        Assert.True(mouse.HasMaxAccelerationGError);
+
+        Assert.True(mouse.TrySetMaxAccelerationG(VirtualMouse.MinAccelerationG));
+        Assert.False(mouse.HasMaxAccelerationGError);
+    }
+
+    [Fact]
     public void MouseViewModelNotifiesMaxSpeedIpsAfterSave()
     {
         var env = new ModelingEnv(new MatrixRandomizer());

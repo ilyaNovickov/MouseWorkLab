@@ -15,21 +15,22 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
     public const double DefaultMaxAccelerationG = 10d;
     public const int DefaultSensorFps = 6000;
 
-    private const int MinCpiDpi = 100;
-    private const int MaxCpiDpi = 32000;
-    private const int MinPollingIntervalMs = 1;
-    private const int MaxPollingIntervalMs = 1000;
-    private const int MinNativeSensorResolutionPpi = 1;
-    private const int MaxNativeSensorResolutionPpi = 100000;
-    private const int MinSensorResolutionPx = 1;
-    private const int MaxSensorResolutionPx = 10000;
-    private const int MinTemplateSizePx = 1;
-    private const int MaxTemplateSizePx = 10000;
-    private const int MinSearchIntervalPx = 1;
-    private const int MaxSearchIntervalPx = 10000;
-    private const double MaxAllowedAccelerationG = 100d;
-    private const int MinSensorFps = 1;
-    private const int MaxSensorFps = 100000;
+    public const int MinCpiDpi = 100;
+    public const int MaxCpiDpi = 32000;
+    public const int MinPollingIntervalMs = 1;
+    public const int MaxPollingIntervalMs = 1000;
+    public const int MinNativeSensorResolutionPpi = 1;
+    public const int MaxNativeSensorResolutionPpi = 100000;
+    public const int MinSensorResolutionPx = 1;
+    public const int MaxSensorResolutionPx = 10000;
+    public const int MinTemplateSizePx = 1;
+    public const int MaxTemplateSizePx = 10000;
+    public const int MinSearchIntervalPx = 1;
+    public const int MaxSearchIntervalPx = 10000;
+    public const double MinAccelerationG = 0.1d;
+    public const double MaxAllowedAccelerationG = 100d;
+    public const int MinSensorFps = 1;
+    public const int MaxSensorFps = 100000;
 
     private int _cpiDpi = DefaultCpiDpi;
     private int _pollingIntervalMs = DefaultPollingIntervalMs;
@@ -139,7 +140,7 @@ public sealed class VirtualMouse : ObservableObject, IDataTransferObject<MouseDt
         value >= MinSearchIntervalPx && value <= MaxSearchIntervalPx;
 
     public static bool IsValidMaxAccelerationG(double value) =>
-        double.IsFinite(value) && value > 0d && value <= MaxAllowedAccelerationG;
+        double.IsFinite(value) && value >= MinAccelerationG && value <= MaxAllowedAccelerationG;
 
     public static bool IsValidSensorFps(int value) => value >= MinSensorFps && value <= MaxSensorFps;
 
