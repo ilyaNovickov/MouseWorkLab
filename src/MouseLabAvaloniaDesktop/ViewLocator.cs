@@ -83,6 +83,7 @@ namespace MouseLabAvaloniaDesktop;
     DataTemplateMatchTypes = new[] { typeof(ViewModelBase) })]
 [StaticViewMapping(typeof(WorktopViewModel), typeof(WorktopView))]
 [StaticViewMapping(typeof(MouseViewModel), typeof(MouseView))]
+[StaticViewMapping(typeof(MouseSettingsViewModel), typeof(MouseSettingsView))]
 [StaticViewMapping(typeof(NodeListViewModel), typeof(NodeListView))]
 [StaticViewMapping(typeof(ConnectionListViewModel), typeof(ConnectionListView))]
 [StaticViewMapping(typeof(NodePropertiesViewModel), typeof(NodePropertiesView))]
