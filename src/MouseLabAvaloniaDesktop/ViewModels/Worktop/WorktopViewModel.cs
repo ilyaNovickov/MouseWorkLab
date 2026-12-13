@@ -374,6 +374,32 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             node.IsSelected = true;
         }
 
+        public MovementSettings? GetMovementSettings(NodeViewModel node) =>
+            Nodes.Contains(node)
+                ? _modelingEnv.WorktopModel.FindNode(node.Id)?.MovementSettings
+                : null;
+
+        public void ApplyMovementSettings(
+            NodeViewModel node, double initialSpeed, double acceleration, int delayMs)
+        {
+            if (!Nodes.Contains(node))
+                return;
+
+            MovementSettings? settings = _modelingEnv.WorktopModel.FindNode(node.Id)?.MovementSettings;
+            if (settings is null)
+                return;
+
+            settings.TrySetInitialSpeed(initialSpeed);
+            settings.TrySetAcceleration(acceleration);
+            settings.TrySetDelayMs(delayMs);
+        }
+
+        public double GetFinalSpeed(NodeViewModel node) =>
+            Nodes.Contains(node)
+                ? _modelingEnv.WorktopModel.GetFinalSpeed(
+                    node.Id, _modelingEnv.Mouse.NativeSensorResolutionPpi)
+                : 0d;
+
         private void RebuildFromModel()
         {
             ClearSelection();

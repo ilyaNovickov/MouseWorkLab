@@ -54,6 +54,32 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
         public WorktopConnection? FindConnection(Guid sourceId) =>
             _connections.FirstOrDefault(c => c.SourceId == sourceId);
 
+        public double GetFinalSpeed(Guid nodeId, double pixelsPerInch)
+        {
+            WorktopNode? node = FindNode(nodeId);
+            if (node is null)
+                return 0d;
+
+            double distancePixels = 0d;
+            WorktopConnection? link = FindConnection(nodeId);
+            if (link is not null && FindNode(link.TargetId) is { } target)
+            {
+                ConnectionPath path = ConnectionGeometry.Build(
+                    new PointD(node.X, node.Y), new PointD(target.X, target.Y),
+                    link.Kind, link.Curvature);
+
+                if (link.Kind == ConnectionKinds.Curved && link.HasManualControlPoints)
+                    path = path with { Control1 = link.Control1, Control2 = link.Control2 };
+
+                distancePixels = ConnectionGeometry.GetLength(path, link.Kind);
+            }
+
+            double distanceInches = pixelsPerInch > 0d ? distancePixels / pixelsPerInch : 0d;
+            double initialSpeed = node.MovementSettings.InitialSpeed;
+            return Math.Sqrt(Math.Max(0d, initialSpeed * initialSpeed
+                + 2d * node.MovementSettings.Acceleration * distanceInches));
+        }
+
         public WorktopConnection? FindIncoming(Guid targetId) =>
             _connections.FirstOrDefault(c => c.TargetId == targetId);
 

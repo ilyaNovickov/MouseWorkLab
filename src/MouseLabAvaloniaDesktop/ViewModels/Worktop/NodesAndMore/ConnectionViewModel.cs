@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Worktop;
 
 namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 
@@ -123,7 +124,7 @@ public partial class ConnectionViewModel : ViewModelBase, IDisposable
 
         double CircleDistance(double t)
         {
-            PointD point = BezierPoint(start, Control1, Control2, end, t);
+            PointD point = ConnectionGeometry.BezierPoint(start, Control1, Control2, end, t);
             double dx = point.X - targetCenter.X;
             double dy = point.Y - targetCenter.Y;
             return dx * dx + dy * dy - radiusSquared;
@@ -164,8 +165,8 @@ public partial class ConnectionViewModel : ViewModelBase, IDisposable
 
         if (crossing >= 0d)
         {
-            tip = BezierPoint(start, Control1, Control2, end, crossing);
-            direction = BezierTangent(start, Control1, Control2, end, crossing);
+            tip = ConnectionGeometry.BezierPoint(start, Control1, Control2, end, crossing);
+            direction = ConnectionGeometry.BezierTangent(start, Control1, Control2, end, crossing);
         }
         else
         {
@@ -200,31 +201,6 @@ public partial class ConnectionViewModel : ViewModelBase, IDisposable
         ArrowTo = tip;
     }
 
-    private static PointD BezierPoint(PointD p0, PointD p1, PointD p2, PointD p3, double t)
-    {
-        double u = 1d - t;
-        double a = u * u * u;
-        double b = 3d * u * u * t;
-        double c = 3d * u * t * t;
-        double d = t * t * t;
-
-        return new PointD(
-            p0.X * a + p1.X * b + p2.X * c + p3.X * d,
-            p0.Y * a + p1.Y * b + p2.Y * c + p3.Y * d);
-    }
-
-    private static PointD BezierTangent(PointD p0, PointD p1, PointD p2, PointD p3, double t)
-    {
-        double u = 1d - t;
-        double a = 3d * u * u;
-        double b = 6d * u * t;
-        double c = 3d * t * t;
-
-        return new PointD(
-            (p1.X - p0.X) * a + (p2.X - p1.X) * b + (p3.X - p2.X) * c,
-            (p1.Y - p0.Y) * a + (p2.Y - p1.Y) * b + (p3.Y - p2.Y) * c);
-    }
-
     /// <summary>
     /// Если узел переместился, то пересчитать соединение
     /// </summary>
@@ -242,77 +218,51 @@ public partial class ConnectionViewModel : ViewModelBase, IDisposable
     private void Recompute()
     {
         const double nodeRadius = NodeViewModel.DefaultSize / 2d;
-        const double connectorOverlap = 1d;
         const double arrowDirectionLength = 10d;
 
-        var s = new PointD(Source.X + nodeRadius, Source.Y + nodeRadius);
-        var t = new PointD(Target.X + nodeRadius, Target.Y + nodeRadius);
+        var sourceCenter = new PointD(Source.X + nodeRadius, Source.Y + nodeRadius);
+        var targetCenter = new PointD(Target.X + nodeRadius, Target.Y + nodeRadius);
 
-        double dx = t.X - s.X;
-        double dy = t.Y - s.Y;
+        ConnectionPath path = ConnectionGeometry.Build(sourceCenter, targetCenter, Kind, Curvature);
+
+        Start = path.Start;
+        End = path.End;
+        if (!_manualControlPoints)
+        {
+            Control1 = path.Control1;
+            Control2 = path.Control2;
+        }
+
+        double dx = targetCenter.X - sourceCenter.X;
+        double dy = targetCenter.Y - sourceCenter.Y;
         double len = Math.Sqrt(dx * dx + dy * dy);
-
         double ux = len > 0d ? dx / len : 1d;
         double uy = len > 0d ? dy / len : 0d;
 
-        if (len < nodeRadius * 2)
+        if (len < nodeRadius * 2d)
         {
-            Start = s;
-            End = t;
-            if (!_manualControlPoints)
-            {
-                Control1 = s;
-                Control2 = t;
-            }
-
             if (Kind == ConnectionKinds.Curved)
             {
-                SetCurvedArrow(Start, t, End, nodeRadius);
+                SetCurvedArrow(Start, targetCenter, End, nodeRadius);
             }
             else
             {
-                ArrowFrom = new PointD(t.X - ux * arrowDirectionLength,
-                                       t.Y - uy * arrowDirectionLength);
-                ArrowTo = t;
+                ArrowFrom = new PointD(targetCenter.X - ux * arrowDirectionLength,
+                                       targetCenter.Y - uy * arrowDirectionLength);
+                ArrowTo = targetCenter;
             }
 
             return;
         }
 
-        double connectorRadius = nodeRadius - connectorOverlap;
-
-        Start = new PointD(s.X + ux * connectorRadius,
-                           s.Y + uy * connectorRadius);
-        End = new PointD(t.X - ux * connectorRadius,
-                         t.Y - uy * connectorRadius);
-
-        PointD arrowTip = new(t.X - ux * nodeRadius, t.Y - uy * nodeRadius);
-
+        PointD arrowTip = new(targetCenter.X - ux * nodeRadius, targetCenter.Y - uy * nodeRadius);
 
         if (Kind == ConnectionKinds.Curved)
         {
-            double nx = -uy, ny = ux;
-            double offset = len * Curvature;
-
-            if (!_manualControlPoints)
-            {
-                Control1 = new PointD(
-                    Start.X + dx * 0.4 + nx * offset * 0.25,
-                    Start.Y + dy * 0.4 + ny * offset * 0.25);
-                Control2 = new PointD(
-                    End.X + dx * (-0.4) + nx * offset * 0.25,
-                    End.Y + dy * (-0.4) + ny * offset * 0.25);
-            }
-
-            SetCurvedArrow(Start, t, End, nodeRadius);
+            SetCurvedArrow(Start, targetCenter, End, nodeRadius);
         }
         else
         {
-            if (!_manualControlPoints)
-            {
-                Control1 = Start;
-                Control2 = End;
-            }
             ArrowFrom = new PointD(arrowTip.X - ux * arrowDirectionLength,
                                    arrowTip.Y - uy * arrowDirectionLength);
             ArrowTo = arrowTip;

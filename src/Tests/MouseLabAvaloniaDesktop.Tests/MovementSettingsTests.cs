@@ -1,0 +1,199 @@
+using System;
+using System.IO;
+using System.Linq;
+using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Settings;
+using MouseLabAvaloniaDesktop.Models.Worktop;
+using MouseLabAvaloniaDesktop.Services.Implementations;
+using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
+using MouseLabAvaloniaDesktop.ViewModels.Worktop;
+using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
+using Xunit;
+using ModelsPoint = MouseLabAvaloniaDesktop.Models.Point;
+
+namespace MouseLabAvaloniaDesktop.Tests;
+
+public class MovementSettingsTests
+{
+    [Fact]
+    public void MovementSettingsRejectsNegativeAndNonFiniteValues()
+    {
+        var settings = new MovementSettings();
+
+        Assert.False(settings.TrySetInitialSpeed(-1d));
+        Assert.True(settings.HasInitialSpeedError);
+        Assert.False(settings.IsValid);
+
+        Assert.False(settings.TrySetAcceleration(double.NaN));
+        Assert.True(settings.HasAccelerationError);
+
+        Assert.False(settings.TrySetDelayMs(-1));
+        Assert.True(settings.HasDelayMsError);
+    }
+
+    [Fact]
+    public void MovementSettingsAppliesValidValuesAndClearsErrors()
+    {
+        var settings = new MovementSettings();
+        Assert.False(settings.TrySetInitialSpeed(-1d));
+
+        Assert.True(settings.TrySetInitialSpeed(12.5d));
+        Assert.True(settings.TrySetAcceleration(2.25d));
+        Assert.True(settings.TrySetDelayMs(30));
+
+        Assert.Equal(12.5d, settings.InitialSpeed);
+        Assert.Equal(2.25d, settings.Acceleration);
+        Assert.Equal(30, settings.DelayMs);
+        Assert.True(settings.IsValid);
+        Assert.False(settings.HasInitialSpeedError);
+    }
+
+    [Fact]
+    public void GetFinalSpeedConvertsPixelPathWithSensorPpi()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        WorktopNode source = env.WorktopModel.AddNode(10, 20, "0");
+        WorktopNode target = env.WorktopModel.AddNode(110, 20, "1");
+        env.WorktopModel.Connect(source.Id, target.Id);
+        source.MovementSettings.TrySetInitialSpeed(3d);
+        source.MovementSettings.TrySetAcceleration(2d);
+
+        Assert.Equal(Math.Sqrt(16.52d), env.WorktopModel.GetFinalSpeed(source.Id, 50d), 12);
+        Assert.Equal(Math.Sqrt(12.76d), env.WorktopModel.GetFinalSpeed(source.Id, 100d), 12);
+    }
+
+    [Fact]
+    public void CurvedConnectionProducesHigherFinalSpeedThanStraight()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        WorktopNode source = env.WorktopModel.AddNode(10, 20, "0");
+        WorktopNode target = env.WorktopModel.AddNode(110, 20, "1");
+        env.WorktopModel.Connect(source.Id, target.Id);
+        source.MovementSettings.TrySetInitialSpeed(3d);
+        source.MovementSettings.TrySetAcceleration(2d);
+
+        double straight = env.WorktopModel.GetFinalSpeed(source.Id, 50d);
+
+        env.WorktopModel.SetConnectionKind(source.Id, ConnectionKinds.Curved);
+
+        Assert.True(env.WorktopModel.GetFinalSpeed(source.Id, 50d) > straight);
+    }
+
+    [Fact]
+    public void GetFinalSpeedWithoutOutgoingConnectionReturnsInitialSpeed()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        WorktopNode source = env.WorktopModel.AddNode(10, 20, "0");
+        source.MovementSettings.TrySetInitialSpeed(3d);
+        source.MovementSettings.TrySetAcceleration(2d);
+
+        Assert.Equal(3d, env.WorktopModel.GetFinalSpeed(source.Id, 50d));
+    }
+
+    [Fact]
+    public void ProjectRoundTripsNodeMovementSettings()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"mouselab-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.Create(path).Close();
+            var env = new ModelingEnv(new MatrixRandomizer());
+            var service = new ProjectService(new UiSettings(), new ModelingSettings(), env, new DockLayoutService());
+            WorktopNode node = env.WorktopModel.AddNode(10, 20, "0");
+            node.MovementSettings.TrySetInitialSpeed(12.5d);
+            node.MovementSettings.TrySetAcceleration(2.25d);
+            node.MovementSettings.TrySetDelayMs(30);
+
+            service.SaveTo(path);
+
+            var loadedEnv = new ModelingEnv(new MatrixRandomizer());
+            var loadedService = new ProjectService(new UiSettings(), new ModelingSettings(), loadedEnv, new DockLayoutService());
+            loadedService.Load(path);
+            MovementSettings loaded = Assert.Single(loadedEnv.WorktopModel.Nodes).MovementSettings;
+
+            Assert.Equal(12.5d, loaded.InitialSpeed);
+            Assert.Equal(2.25d, loaded.Acceleration);
+            Assert.Equal(30, loaded.DelayMs);
+        }
+        finally
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void LoadingProjectWithoutMovementSettingsUsesDefaults()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"mouselab-{Guid.NewGuid():N}.json");
+        try
+        {
+            const string json = "{\"worktop\":{\"resolution\":512,\"seed\":42,\"nodes\":[{\"id\":\"11111111-1111-1111-1111-111111111111\",\"x\":10,\"y\":20,\"label\":\"0\"}],\"connections\":[]}}";
+            File.WriteAllText(path, json);
+
+            var env = new ModelingEnv(new MatrixRandomizer());
+            var service = new ProjectService(new UiSettings(), new ModelingSettings(), env, new DockLayoutService());
+
+            service.Load(path);
+            MovementSettings loaded = Assert.Single(env.WorktopModel.Nodes).MovementSettings;
+
+            Assert.Equal(10d, loaded.InitialSpeed);
+            Assert.Equal(0d, loaded.Acceleration);
+            Assert.Equal(0, loaded.DelayMs);
+        }
+        finally
+        {
+            if (File.Exists(path))
+                File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void MovementPropertiesToolValidatesSavesAndResetsDrafts()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new MovementPropertiesViewModel(new FakeTranslationService(), vm);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        WorktopNode node = Assert.Single(env.WorktopModel.Nodes);
+        node.MovementSettings.TrySetInitialSpeed(4d);
+        node.MovementSettings.TrySetAcceleration(1d);
+        node.MovementSettings.TrySetDelayMs(7);
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(Assert.Single(vm.Nodes));
+
+        Assert.Equal("4", tool.InitialSpeedText);
+        Assert.Equal("1", tool.AccelerationText);
+        Assert.Equal("7", tool.DelayText);
+        Assert.Equal(4d, tool.FinalSpeed, 12);
+
+        tool.InitialSpeedText = "20";
+        Assert.True(tool.HasChanges);
+        Assert.True(tool.SaveCommand.CanExecute(null));
+
+        tool.AccelerationText = "abc";
+        Assert.True(tool.HasAccelerationError);
+        Assert.False(tool.HasChanges);
+        Assert.False(tool.SaveCommand.CanExecute(null));
+
+        tool.AccelerationText = "2";
+        tool.DelayText = "5";
+        Assert.True(tool.SaveCommand.CanExecute(null));
+        tool.SaveCommand.Execute(null);
+
+        Assert.Equal(20d, node.MovementSettings.InitialSpeed);
+        Assert.Equal(2d, node.MovementSettings.Acceleration);
+        Assert.Equal(5, node.MovementSettings.DelayMs);
+        Assert.False(tool.HasChanges);
+        Assert.Equal("20", tool.InitialSpeedText);
+        Assert.Equal(20d, tool.FinalSpeed, 12);
+
+        tool.DelayText = "99";
+        Assert.True(tool.ResetCommand.CanExecute(null));
+        tool.ResetCommand.Execute(null);
+
+        Assert.Equal("5", tool.DelayText);
+        Assert.False(tool.HasChanges);
+    }
+}

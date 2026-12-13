@@ -15,6 +15,7 @@ namespace MouseLabAvaloniaDesktop.Services.Implementations;
 [JsonSerializable(typeof(ModelingSettingsDto))]
 [JsonSerializable(typeof(WorktopDto))]
 [JsonSerializable(typeof(NodeDto))]
+[JsonSerializable(typeof(MovementSettingsDto))]
 [JsonSerializable(typeof(ConnectionDto))]
 [JsonSerializable(typeof(ConnectionKinds))]
 [JsonSerializable(typeof(MouseDto))]
@@ -86,7 +87,8 @@ public class ProjectService
                 Id = node.Id,
                 X = node.X,
                 Y = node.Y,
-                Label = node.Label
+                Label = node.Label,
+                MovementSettings = node.MovementSettings.ToDto()
             });
         }
 
@@ -116,8 +118,14 @@ public class ProjectService
 
         if (dto is not null)
         {
-            foreach (NodeDto node in dto.Nodes)
-                model.RestoreNode(new WorktopNode(node.Id, node.X, node.Y, node.Label));
+            foreach (NodeDto saved in dto.Nodes)
+            {
+                WorktopNode node = model.RestoreNode(
+                    new WorktopNode(saved.Id, saved.X, saved.Y, saved.Label));
+
+                if (saved.MovementSettings is not null)
+                    node.MovementSettings.LoadDto(saved.MovementSettings);
+            }
 
             foreach (ConnectionDto connection in dto.Connections)
             {

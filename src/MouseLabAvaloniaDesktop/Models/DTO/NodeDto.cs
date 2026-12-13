@@ -11,5 +11,7 @@ namespace MouseLabAvaloniaDesktop.Models.DTO
         public int Y { get; set; }
 
         public string Label { get; set; } = string.Empty;
+
+        public MovementSettingsDto? MovementSettings { get; set; }
     }
 }

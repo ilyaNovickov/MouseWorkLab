@@ -1,0 +1,102 @@
+using System;
+using CommunityToolkit.Mvvm.ComponentModel;
+using MouseLabAvaloniaDesktop.Models.DTO;
+
+namespace MouseLabAvaloniaDesktop.Models.Worktop
+{
+    public sealed class MovementSettings : ObservableObject, IDataTransferObject<MovementSettingsDto>
+    {
+        public const double DefaultInitialSpeed = 10d;
+        public const double DefaultAcceleration = 0d;
+        public const int DefaultDelayMs = 0;
+
+        private double _initialSpeed = DefaultInitialSpeed;
+        private double _acceleration = DefaultAcceleration;
+        private int _delayMs = DefaultDelayMs;
+        private bool _hasInitialSpeedError;
+        private bool _hasAccelerationError;
+        private bool _hasDelayMsError;
+
+        public double InitialSpeed
+        {
+            get => _initialSpeed;
+            private set => SetProperty(ref _initialSpeed, value);
+        }
+
+        public double Acceleration
+        {
+            get => _acceleration;
+            private set => SetProperty(ref _acceleration, value);
+        }
+
+        public int DelayMs
+        {
+            get => _delayMs;
+            private set => SetProperty(ref _delayMs, value);
+        }
+
+        public bool HasInitialSpeedError => _hasInitialSpeedError;
+
+        public bool HasAccelerationError => _hasAccelerationError;
+
+        public bool HasDelayMsError => _hasDelayMsError;
+
+        public bool IsValid => !_hasInitialSpeedError && !_hasAccelerationError && !_hasDelayMsError;
+
+        public static bool IsValidInitialSpeed(double value) => double.IsFinite(value) && value >= 0d;
+
+        public static bool IsValidAcceleration(double value) => double.IsFinite(value) && value >= 0d;
+
+        public static bool IsValidDelayMs(int value) => value >= 0;
+
+        public bool TrySetInitialSpeed(double value) =>
+            TrySet(value, IsValidInitialSpeed, ref _hasInitialSpeedError,
+                   nameof(HasInitialSpeedError), x => InitialSpeed = x);
+
+        public bool TrySetAcceleration(double value) =>
+            TrySet(value, IsValidAcceleration, ref _hasAccelerationError,
+                   nameof(HasAccelerationError), x => Acceleration = x);
+
+        public bool TrySetDelayMs(int value) =>
+            TrySet(value, IsValidDelayMs, ref _hasDelayMsError,
+                   nameof(HasDelayMsError), x => DelayMs = x);
+
+        public MovementSettingsDto ToDto() => new()
+        {
+            InitialSpeed = InitialSpeed,
+            Acceleration = Acceleration,
+            DelayMs = DelayMs
+        };
+
+        public void LoadDto(MovementSettingsDto value)
+        {
+            TrySetInitialSpeed(value.InitialSpeed);
+            TrySetAcceleration(value.Acceleration);
+            TrySetDelayMs(value.DelayMs);
+        }
+
+        private bool TrySet<T>(T value, Func<T, bool> isValid, ref bool hasError,
+                               string errorProperty, Action<T> assign)
+        {
+            if (!isValid(value))
+            {
+                SetError(ref hasError, errorProperty, true);
+                return false;
+            }
+
+            assign(value);
+            SetError(ref hasError, errorProperty, false);
+            return true;
+        }
+
+        private void SetError(ref bool field, string propertyName, bool value)
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            OnPropertyChanged(propertyName);
+            OnPropertyChanged(nameof(IsValid));
+        }
+    }
+}
