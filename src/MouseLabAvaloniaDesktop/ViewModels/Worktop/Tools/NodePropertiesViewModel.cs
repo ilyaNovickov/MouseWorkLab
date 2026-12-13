@@ -8,6 +8,8 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 
 public partial class NodePropertiesViewModel : WorktopToolViewModel
 {
+    private readonly MovementPropertiesViewModel _movement;
+
     private NodeViewModel? _current;
     private NodeViewModel? _observed;
     private string? _xText;
@@ -18,8 +20,12 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
     public NodePropertiesViewModel(ITranslationService translation, WorktopViewModel worktop)
         : base(translation, worktop)
     {
+        _movement = new MovementPropertiesViewModel(translation, worktop);
+        _movement.PropertyChanged += Movement_PropertyChanged;
         Load();
     }
+
+    public MovementPropertiesViewModel MovementProperties => _movement;
 
     public string? XText
     {
@@ -45,7 +51,7 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
 
     public bool HasYError => !TryParse(YText, out _);
 
-    public bool HasErrors => HasXError || HasYError;
+    public bool HasErrors => HasXError || HasYError || _movement.HasErrors;
 
     public bool HasSelection => _current is not null;
 
@@ -53,8 +59,13 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
     {
         get
         {
-            if (_current is null || !_dirty || HasErrors
-                || !TryParse(XText, out int x) || !TryParse(YText, out int y))
+            if (_current is null || HasErrors)
+                return false;
+
+            if (_movement.HasChanges)
+                return true;
+
+            if (!_dirty || !TryParse(XText, out int x) || !TryParse(YText, out int y))
                 return false;
 
             GetCurrentCenter(out int currentX, out int currentY);
@@ -71,10 +82,24 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && _observed is not null)
-            _observed.PropertyChanged -= Observed_PropertyChanged;
+        if (disposing)
+        {
+            if (_observed is not null)
+                _observed.PropertyChanged -= Observed_PropertyChanged;
+
+            _movement.PropertyChanged -= Movement_PropertyChanged;
+            _movement.Dispose();
+        }
 
         base.Dispose(disposing);
+    }
+
+    private void Movement_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(HasErrors));
+        OnPropertyChanged(nameof(HasChanges));
+        SaveCommand.NotifyCanExecuteChanged();
+        ResetCommand.NotifyCanExecuteChanged();
     }
 
     private void Observed_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -93,10 +118,23 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
             return;
 
         Worktop.SetNodeCenter(_current, x, y);
+
+        if (_movement.HasChanges)
+            _movement.SaveCommand.Execute(null);
+
+        Load();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanReset))]
+    private void Reset()
+    {
+        _movement.ResetCommand.Execute(null);
         Load();
     }
 
     private bool CanSave() => HasChanges;
+
+    private bool CanReset() => HasChanges;
 
     private void Load()
     {
@@ -131,6 +169,7 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
         OnPropertyChanged(nameof(HasErrors));
         OnPropertyChanged(nameof(HasChanges));
         SaveCommand.NotifyCanExecuteChanged();
+        ResetCommand.NotifyCanExecuteChanged();
     }
 
     private void OnDraftChanged()
@@ -144,6 +183,7 @@ public partial class NodePropertiesViewModel : WorktopToolViewModel
         OnPropertyChanged(nameof(HasErrors));
         OnPropertyChanged(nameof(HasChanges));
         SaveCommand.NotifyCanExecuteChanged();
+        ResetCommand.NotifyCanExecuteChanged();
     }
 
     private void GetCurrentCenter(out int x, out int y)

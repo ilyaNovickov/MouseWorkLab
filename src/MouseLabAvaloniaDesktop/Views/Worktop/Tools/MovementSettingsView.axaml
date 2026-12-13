@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
+             x:Class="MouseLabAvaloniaDesktop.Views.MovementSettingsView"
+             x:DataType="vm:MovementPropertiesViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBox.prop.error">
+            <Setter Property="BorderBrush" Value="#FFE81123" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Strings.MovementTitle}" FontWeight="Bold" />
+        <TextBlock Text="{Binding Strings.MovementInitialSpeed}" />
+        <TextBox Classes="prop"
+                 Classes.error="{Binding HasInitialSpeedError}"
+                 Text="{Binding InitialSpeedText}" />
+        <TextBlock Text="{Binding Strings.MovementAcceleration}" />
+        <TextBox Classes="prop"
+                 Classes.error="{Binding HasAccelerationError}"
+                 Text="{Binding AccelerationText}" />
+        <TextBlock Text="{Binding Strings.MovementDelay}" />
+        <TextBox Classes="prop"
+                 Classes.error="{Binding HasDelayError}"
+                 Text="{Binding DelayText}" />
+        <TextBlock Text="{Binding Strings.MovementFinalSpeed}" />
+        <TextBlock Text="{Binding FinalSpeed, StringFormat={}{0:0.00}}" />
+    </StackPanel>
+</UserControl>

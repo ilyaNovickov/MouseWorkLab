@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
+             xmlns:v="using:MouseLabAvaloniaDesktop.Views"
              x:Class="MouseLabAvaloniaDesktop.Views.NodePropertiesView"
              x:DataType="vm:NodePropertiesViewModel">
     <UserControl.Styles>
@@ -18,8 +19,13 @@
         <TextBox Classes="prop" Classes.error="{Binding HasXError}" Text="{Binding XText}" />
         <TextBlock Text="Y" />
         <TextBox Classes="prop" Classes.error="{Binding HasYError}" Text="{Binding YText}" />
-        <Button Content="Сохранить"
-                Classes.needSave="{Binding HasChanges}"
-                Command="{Binding SaveCommand}" />
+        <v:MovementSettingsView DataContext="{Binding MovementProperties}" />
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+            <Button Content="{Binding Strings.CommonSave}"
+                    Classes.needSave="{Binding HasChanges}"
+                    Command="{Binding SaveCommand}" />
+            <Button Content="{Binding Strings.CommonReset}"
+                    Command="{Binding ResetCommand}" />
+        </StackPanel>
     </StackPanel>
 </UserControl>

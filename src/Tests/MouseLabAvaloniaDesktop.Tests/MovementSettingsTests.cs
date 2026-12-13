@@ -196,4 +196,57 @@ public class MovementSettingsTests
         Assert.Equal("5", tool.DelayText);
         Assert.False(tool.HasChanges);
     }
+
+    [Fact]
+    public void NodePropertiesToolSavesAndResetsBothSections()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new NodePropertiesViewModel(new FakeTranslationService(), vm);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        WorktopNode node = Assert.Single(env.WorktopModel.Nodes);
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(Assert.Single(vm.Nodes));
+
+        Assert.NotNull(tool.MovementProperties);
+        Assert.Equal("10", tool.MovementProperties.InitialSpeedText);
+
+        tool.XText = "25";
+        tool.MovementProperties.InitialSpeedText = "12";
+        Assert.True(tool.HasChanges);
+        Assert.True(tool.SaveCommand.CanExecute(null));
+        tool.SaveCommand.Execute(null);
+
+        Assert.Equal(25, node.X);
+        Assert.Equal(12d, node.MovementSettings.InitialSpeed);
+        Assert.False(tool.HasChanges);
+
+        tool.XText = "30";
+        tool.MovementProperties.InitialSpeedText = "99";
+        Assert.True(tool.ResetCommand.CanExecute(null));
+        tool.ResetCommand.Execute(null);
+
+        Assert.Equal("25", tool.XText);
+        Assert.Equal("12", tool.MovementProperties.InitialSpeedText);
+        Assert.False(tool.HasChanges);
+    }
+
+    [Fact]
+    public void NodePropertiesToolBlocksSaveWhenMovementDraftInvalid()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new NodePropertiesViewModel(new FakeTranslationService(), vm);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(Assert.Single(vm.Nodes));
+
+        tool.MovementProperties.InitialSpeedText = "abc";
+
+        Assert.True(tool.HasErrors);
+        Assert.False(tool.HasChanges);
+        Assert.False(tool.SaveCommand.CanExecute(null));
+    }
 }

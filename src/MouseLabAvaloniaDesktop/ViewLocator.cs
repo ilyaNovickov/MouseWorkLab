@@ -88,6 +88,7 @@ namespace MouseLabAvaloniaDesktop;
 [StaticViewMapping(typeof(NodeListViewModel), typeof(NodeListView))]
 [StaticViewMapping(typeof(ConnectionListViewModel), typeof(ConnectionListView))]
 [StaticViewMapping(typeof(NodePropertiesViewModel), typeof(NodePropertiesView))]
+[StaticViewMapping(typeof(MovementPropertiesViewModel), typeof(MovementSettingsView))]
 [StaticViewMapping(typeof(ConnectionPropertiesViewModel), typeof(ConnectionPropertiesView))]
 public partial class ViewLocator : IDataTemplate
 {

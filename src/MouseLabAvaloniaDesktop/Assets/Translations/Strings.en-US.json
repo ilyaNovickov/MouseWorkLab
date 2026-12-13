@@ -82,7 +82,16 @@
     "Language": "Language",
     "DarkTheme": "Dark",
     "LightTheme": "Light",
-    "DefaultTheme": "Default"
+    "DefaultTheme": "Default",
+    "Reset": "Reset"
+  },
+
+  "Movement": {
+    "Title": "Movement",
+    "InitialSpeed": "Initial speed, in/s",
+    "Acceleration": "Acceleration, in/s²",
+    "Delay": "Delay, ms",
+    "FinalSpeed": "Final speed, in/s"
   },
 
   "Mouse": {

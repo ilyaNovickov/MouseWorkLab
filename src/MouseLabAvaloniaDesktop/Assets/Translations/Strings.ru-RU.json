@@ -79,7 +79,16 @@
     "Language": "Язык",
     "DarkTheme": "Тёмная",
     "LightTheme": "Светлая",
-    "DefaultTheme": "По умолчанию"
+    "DefaultTheme": "По умолчанию",
+    "Reset": "Сбросить"
+  },
+
+  "Movement": {
+    "Title": "Движение",
+    "InitialSpeed": "Начальная скорость, дюйм/с",
+    "Acceleration": "Ускорение, дюйм/с²",
+    "Delay": "Задержка, мс",
+    "FinalSpeed": "Конечная скорость, дюйм/с"
   },
 
   "Mouse": {
