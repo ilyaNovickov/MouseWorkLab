@@ -91,7 +91,9 @@
     "InitialSpeed": "Initial speed, in/s",
     "Acceleration": "Acceleration, in/s²",
     "Delay": "Delay, ms",
-    "FinalSpeed": "Final speed, in/s"
+    "WheelBeforeMovement": "Wheel before movement, units",
+    "FinalSpeed": "Final speed, in/s",
+    "EstimatedMovementTime": "Estimated movement time, ms"
   },
 
   "Mouse": {

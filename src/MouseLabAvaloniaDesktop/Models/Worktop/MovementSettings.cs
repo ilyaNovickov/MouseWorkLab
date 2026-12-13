@@ -9,10 +9,12 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
         public const double DefaultInitialSpeed = 10d;
         public const double DefaultAcceleration = 0d;
         public const int DefaultDelayMs = 0;
+        public const int DefaultWheelBeforeMovement = 0;
 
         private double _initialSpeed = DefaultInitialSpeed;
         private double _acceleration = DefaultAcceleration;
         private int _delayMs = DefaultDelayMs;
+        private int _wheelBeforeMovement = DefaultWheelBeforeMovement;
         private bool _hasInitialSpeedError;
         private bool _hasAccelerationError;
         private bool _hasDelayMsError;
@@ -33,6 +35,12 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
         {
             get => _delayMs;
             private set => SetProperty(ref _delayMs, value);
+        }
+
+        public int WheelBeforeMovement
+        {
+            get => _wheelBeforeMovement;
+            set => SetProperty(ref _wheelBeforeMovement, value);
         }
 
         public bool HasInitialSpeedError => _hasInitialSpeedError;
@@ -65,7 +73,8 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
         {
             InitialSpeed = InitialSpeed,
             Acceleration = Acceleration,
-            DelayMs = DelayMs
+            DelayMs = DelayMs,
+            WheelBeforeMovement = WheelBeforeMovement
         };
 
         public void LoadDto(MovementSettingsDto value)
@@ -73,6 +82,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             TrySetInitialSpeed(value.InitialSpeed);
             TrySetAcceleration(value.Acceleration);
             TrySetDelayMs(value.DelayMs);
+            WheelBeforeMovement = value.WheelBeforeMovement;
         }
 
         private bool TrySet<T>(T value, Func<T, bool> isValid, ref bool hasError,

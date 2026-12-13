@@ -383,7 +383,8 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
                 : null;
 
         public void ApplyMovementSettings(
-            NodeViewModel node, double initialSpeed, double acceleration, int delayMs)
+            NodeViewModel node, double initialSpeed, double acceleration, int delayMs,
+            int wheelBeforeMovement)
         {
             if (!Nodes.Contains(node))
                 return;
@@ -395,11 +396,18 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             settings.TrySetInitialSpeed(initialSpeed);
             settings.TrySetAcceleration(acceleration);
             settings.TrySetDelayMs(delayMs);
+            settings.WheelBeforeMovement = wheelBeforeMovement;
         }
 
         public double GetFinalSpeed(NodeViewModel node) =>
             Nodes.Contains(node)
                 ? _modelingEnv.WorktopModel.GetFinalSpeed(
+                    node.Id, _modelingEnv.Mouse.NativeSensorResolutionPpi)
+                : 0d;
+
+        public double GetEstimatedMovementTimeMs(NodeViewModel node) =>
+            Nodes.Contains(node)
+                ? _modelingEnv.WorktopModel.GetEstimatedMovementTimeMs(
                     node.Id, _modelingEnv.Mouse.NativeSensorResolutionPpi)
                 : 0d;
 

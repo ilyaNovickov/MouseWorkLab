@@ -7,5 +7,7 @@ namespace MouseLabAvaloniaDesktop.Models.DTO
         public double Acceleration { get; set; } = 0d;
 
         public int DelayMs { get; set; } = 0;
+
+        public int WheelBeforeMovement { get; set; } = 0;
     }
 }

@@ -23,7 +23,13 @@
         <TextBox Classes="prop"
                  Classes.error="{Binding HasDelayError}"
                  Text="{Binding DelayText}" />
+        <TextBlock Text="{Binding Strings.MovementWheelBeforeMovement}" />
+        <TextBox Classes="prop"
+                 Classes.error="{Binding HasWheelBeforeMovementError}"
+                 Text="{Binding WheelBeforeMovementText}" />
         <TextBlock Text="{Binding Strings.MovementFinalSpeed}" />
         <TextBlock Text="{Binding FinalSpeed, StringFormat={}{0:0.00}}" />
+        <TextBlock Text="{Binding Strings.MovementEstimatedMovementTime}" />
+        <TextBlock Text="{Binding EstimatedMovementTimeMs, StringFormat={}{0:0.00}}" />
     </StackPanel>
 </UserControl>

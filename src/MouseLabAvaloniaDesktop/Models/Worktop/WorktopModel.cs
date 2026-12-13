@@ -60,8 +60,33 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             if (node is null)
                 return 0d;
 
+            return ComputeFinalSpeed(node.MovementSettings, GetPathLengthInches(node, pixelsPerInch));
+        }
+
+        public double GetEstimatedMovementTimeMs(Guid nodeId, double pixelsPerInch)
+        {
+            WorktopNode? node = FindNode(nodeId);
+            if (node is null)
+                return 0d;
+
+            double distanceInches = GetPathLengthInches(node, pixelsPerInch);
+            double denominator = ComputeFinalSpeed(node.MovementSettings, distanceInches)
+                + node.MovementSettings.InitialSpeed;
+
+            return denominator > 0d ? 2d * distanceInches / denominator * 1000d : 0d;
+        }
+
+        private static double ComputeFinalSpeed(MovementSettings settings, double distanceInches)
+        {
+            double initialSpeed = settings.InitialSpeed;
+            return Math.Sqrt(Math.Max(0d, initialSpeed * initialSpeed
+                + 2d * settings.Acceleration * distanceInches));
+        }
+
+        private double GetPathLengthInches(WorktopNode node, double pixelsPerInch)
+        {
             double distancePixels = 0d;
-            WorktopConnection? link = FindConnection(nodeId);
+            WorktopConnection? link = FindConnection(node.Id);
             if (link is not null && FindNode(link.TargetId) is { } target)
             {
                 ConnectionPath path = ConnectionGeometry.Build(
@@ -74,10 +99,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
                 distancePixels = ConnectionGeometry.GetLength(path, link.Kind);
             }
 
-            double distanceInches = pixelsPerInch > 0d ? distancePixels / pixelsPerInch : 0d;
-            double initialSpeed = node.MovementSettings.InitialSpeed;
-            return Math.Sqrt(Math.Max(0d, initialSpeed * initialSpeed
-                + 2d * node.MovementSettings.Acceleration * distanceInches));
+            return pixelsPerInch > 0d ? distancePixels / pixelsPerInch : 0d;
         }
 
         public WorktopConnection? FindIncoming(Guid targetId) =>

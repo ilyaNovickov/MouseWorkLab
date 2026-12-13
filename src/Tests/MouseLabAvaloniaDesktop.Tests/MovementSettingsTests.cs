@@ -103,6 +103,7 @@ public class MovementSettingsTests
             node.MovementSettings.TrySetInitialSpeed(12.5d);
             node.MovementSettings.TrySetAcceleration(2.25d);
             node.MovementSettings.TrySetDelayMs(30);
+            node.MovementSettings.WheelBeforeMovement = -3;
 
             service.SaveTo(path);
 
@@ -114,6 +115,7 @@ public class MovementSettingsTests
             Assert.Equal(12.5d, loaded.InitialSpeed);
             Assert.Equal(2.25d, loaded.Acceleration);
             Assert.Equal(30, loaded.DelayMs);
+            Assert.Equal(-3, loaded.WheelBeforeMovement);
         }
         finally
         {
@@ -140,6 +142,7 @@ public class MovementSettingsTests
             Assert.Equal(10d, loaded.InitialSpeed);
             Assert.Equal(0d, loaded.Acceleration);
             Assert.Equal(0, loaded.DelayMs);
+            Assert.Equal(0, loaded.WheelBeforeMovement);
         }
         finally
         {
@@ -301,5 +304,96 @@ public class MovementSettingsTests
 
         Assert.Equal("99", tool.InitialSpeedText);
         Assert.True(tool.HasChanges);
+    }
+
+    [Fact]
+    public void GetEstimatedMovementTimeMsUsesPathLengthAndAcceleration()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        WorktopNode source = env.WorktopModel.AddNode(10, 20, "0");
+        WorktopNode target = env.WorktopModel.AddNode(110, 20, "1");
+        env.WorktopModel.Connect(source.Id, target.Id);
+        source.MovementSettings.TrySetInitialSpeed(3d);
+        source.MovementSettings.TrySetAcceleration(2d);
+
+        double expected = 2d * 1.88d / (Math.Sqrt(16.52d) + 3d) * 1000d;
+
+        Assert.Equal(expected, env.WorktopModel.GetEstimatedMovementTimeMs(source.Id, 50d), 6);
+    }
+
+    [Fact]
+    public void GetEstimatedMovementTimeMsHandlesZeroAcceleration()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        WorktopNode source = env.WorktopModel.AddNode(10, 20, "0");
+        WorktopNode target = env.WorktopModel.AddNode(110, 20, "1");
+        env.WorktopModel.Connect(source.Id, target.Id);
+        source.MovementSettings.TrySetInitialSpeed(10d);
+
+        Assert.Equal(188d, env.WorktopModel.GetEstimatedMovementTimeMs(source.Id, 50d), 6);
+    }
+
+    [Fact]
+    public void EstimatedMovementTimeUpdatesWhenSensorPpiChanges()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        WorktopNode source = env.WorktopModel.AddNode(10, 20, "0");
+        WorktopNode target = env.WorktopModel.AddNode(110, 20, "1");
+        env.WorktopModel.Connect(source.Id, target.Id);
+        source.MovementSettings.TrySetInitialSpeed(3d);
+        source.MovementSettings.TrySetAcceleration(2d);
+        env.Mouse.TrySetNativeSensorResolutionPpi(50);
+
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new MovementPropertiesViewModel(new FakeTranslationService(), vm);
+
+        env.RaiseWorktopModelChanged();
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(vm.Nodes.ElementAt(0));
+
+        bool notified = false;
+        tool.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(tool.EstimatedMovementTimeMs))
+                notified = true;
+        };
+
+        env.Mouse.TrySetNativeSensorResolutionPpi(100);
+
+        Assert.True(notified);
+        Assert.Equal(2d * 0.94d / (Math.Sqrt(12.76d) + 3d) * 1000d,
+                     tool.EstimatedMovementTimeMs, 6);
+    }
+
+    [Fact]
+    public void MovementPropertiesToolSavesAndResetsWheelDraft()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new MovementPropertiesViewModel(new FakeTranslationService(), vm);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        WorktopNode node = Assert.Single(env.WorktopModel.Nodes);
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(Assert.Single(vm.Nodes));
+
+        tool.WheelBeforeMovementText = "-3";
+        Assert.True(tool.HasChanges);
+        Assert.True(tool.SaveCommand.CanExecute(null));
+        tool.SaveCommand.Execute(null);
+
+        Assert.Equal(-3, node.MovementSettings.WheelBeforeMovement);
+        Assert.False(tool.HasChanges);
+
+        tool.WheelBeforeMovementText = "-9";
+        Assert.True(tool.ResetCommand.CanExecute(null));
+        tool.ResetCommand.Execute(null);
+
+        Assert.Equal("-3", tool.WheelBeforeMovementText);
+
+        tool.WheelBeforeMovementText = "abc";
+        Assert.True(tool.HasWheelBeforeMovementError);
+        Assert.False(tool.HasChanges);
+        Assert.False(tool.SaveCommand.CanExecute(null));
     }
 }
