@@ -249,4 +249,57 @@ public class MovementSettingsTests
         Assert.False(tool.HasChanges);
         Assert.False(tool.SaveCommand.CanExecute(null));
     }
+
+    [Fact]
+    public void FinalSpeedUpdatesWhenSensorPpiChanges()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        WorktopNode source = env.WorktopModel.AddNode(10, 20, "0");
+        WorktopNode target = env.WorktopModel.AddNode(110, 20, "1");
+        env.WorktopModel.Connect(source.Id, target.Id);
+        source.MovementSettings.TrySetInitialSpeed(3d);
+        source.MovementSettings.TrySetAcceleration(2d);
+        env.Mouse.TrySetNativeSensorResolutionPpi(50);
+
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new MovementPropertiesViewModel(new FakeTranslationService(), vm);
+
+        env.RaiseWorktopModelChanged();
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(vm.Nodes.ElementAt(0));
+
+        Assert.Equal(Math.Sqrt(16.52d), tool.FinalSpeed, 12);
+
+        bool notified = false;
+        tool.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(tool.FinalSpeed))
+                notified = true;
+        };
+
+        env.Mouse.TrySetNativeSensorResolutionPpi(100);
+
+        Assert.True(notified);
+        Assert.Equal(Math.Sqrt(12.76d), tool.FinalSpeed, 12);
+    }
+
+    [Fact]
+    public void SensorPpiChangeKeepsMovementDrafts()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new MovementPropertiesViewModel(new FakeTranslationService(), vm);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(Assert.Single(vm.Nodes));
+
+        tool.InitialSpeedText = "99";
+        Assert.True(tool.HasChanges);
+
+        env.Mouse.TrySetNativeSensorResolutionPpi(250);
+
+        Assert.Equal("99", tool.InitialSpeedText);
+        Assert.True(tool.HasChanges);
+    }
 }

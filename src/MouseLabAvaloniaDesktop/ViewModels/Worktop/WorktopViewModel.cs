@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Mouse;
 using MouseLabAvaloniaDesktop.Models.Settings;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
@@ -88,6 +89,8 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
         {
             get => _modelingEnv.Worktop;
         }
+
+        public VirtualMouse Mouse => _modelingEnv.Mouse;
 
         public int AvailableResolution
         {

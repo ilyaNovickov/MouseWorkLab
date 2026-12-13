@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
+using MouseLabAvaloniaDesktop.Models.Mouse;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using ProTranslate;
@@ -17,6 +18,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         nameof(HasDelayError)
     ];
 
+    private readonly VirtualMouse _mouse;
+
     private NodeViewModel? _current;
     private MovementSettings? _settings;
     private string _initialSpeedText = string.Empty;
@@ -28,6 +31,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     public MovementPropertiesViewModel(ITranslationService translation, WorktopViewModel worktop)
         : base(translation, worktop)
     {
+        _mouse = worktop.Mouse;
+        _mouse.PropertyChanged += Mouse_PropertyChanged;
         Load();
     }
 
@@ -109,7 +114,10 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     protected override void Dispose(bool disposing)
     {
         if (disposing)
+        {
             Unsubscribe();
+            _mouse.PropertyChanged -= Mouse_PropertyChanged;
+        }
 
         base.Dispose(disposing);
     }
@@ -194,6 +202,12 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     private void Observed_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(NodeViewModel.X) or nameof(NodeViewModel.Y))
+            OnPropertyChanged(nameof(FinalSpeed));
+    }
+
+    private void Mouse_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(VirtualMouse.NativeSensorResolutionPpi))
             OnPropertyChanged(nameof(FinalSpeed));
     }
 
