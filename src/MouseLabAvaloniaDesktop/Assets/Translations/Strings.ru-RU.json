@@ -5,6 +5,8 @@
     "ConnectionKind": "Тип",
     "ConnectionKindStraight": "Прямая",
     "ConnectionKindCurved": "Кривая",
+    "ControlPoint1": "Точка 1",
+    "ControlPoint2": "Точка 2",
     "ModePanOnlyTip": "Перемещение рабочей области",
     "ModeSelectAndMoveTip": "Выбор и перемещение узлов и соединений",
     "ModeDeleteTip": "Удаление узлов по клику",

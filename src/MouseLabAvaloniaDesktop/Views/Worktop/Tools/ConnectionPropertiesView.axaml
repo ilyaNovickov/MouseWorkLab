@@ -8,24 +8,24 @@
             <Setter Property="BorderBrush" Value="#FFE81123" />
             <Setter Property="BorderThickness" Value="2" />
         </Style>
-        <Style Selector="Button.needSave">
-            <Setter Property="Background" Value="#FF3D7EFF" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
     </UserControl.Styles>
     <StackPanel Margin="6" Spacing="4" IsEnabled="{Binding HasSelection}">
-        <TextBlock Text="Тип" />
-        <ComboBox ItemsSource="{Binding KindValues}" SelectedItem="{Binding Kind}" />
+        <TextBlock Text="{Binding Strings.WorktopConnectionKind}" />
+        <ComboBox ItemsSource="{Binding KindOptions}"
+                  SelectedItem="{Binding SelectedKindOption}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding DisplayName.Value}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
         <StackPanel Spacing="4" IsVisible="{Binding IsCurved}">
-            <TextBlock Text="Точка 1" />
+            <TextBlock Text="{Binding Strings.WorktopControlPoint1}" />
             <TextBox Classes="prop" Classes.error="{Binding HasControl1XError}" Text="{Binding Control1XText}" />
             <TextBox Classes="prop" Classes.error="{Binding HasControl1YError}" Text="{Binding Control1YText}" />
-            <TextBlock Text="Точка 2" />
+            <TextBlock Text="{Binding Strings.WorktopControlPoint2}" />
             <TextBox Classes="prop" Classes.error="{Binding HasControl2XError}" Text="{Binding Control2XText}" />
             <TextBox Classes="prop" Classes.error="{Binding HasControl2YError}" Text="{Binding Control2YText}" />
         </StackPanel>
-        <Button Content="Сохранить"
-                Classes.needSave="{Binding HasChanges}"
-                Command="{Binding SaveCommand}" />
     </StackPanel>
 </UserControl>

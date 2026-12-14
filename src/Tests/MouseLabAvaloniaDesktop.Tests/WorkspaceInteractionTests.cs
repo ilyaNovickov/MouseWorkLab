@@ -916,6 +916,44 @@ public class WorkspaceInteractionTests
     }
 
     [Fact]
+    public void ConnectionPropertiesToolResetReloadsDraft()
+    {
+        using WorktopViewModel vm = CreateViewModel();
+        using var tool = new ConnectionPropertiesViewModel(new FakeTranslationService(), vm);
+        AddChain(vm, 2);
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectConnection(vm.Connections.ElementAt(0));
+
+        tool.Kind = ConnectionKinds.Curved;
+        tool.Control1XText = "5";
+        Assert.True(tool.HasChanges);
+
+        tool.ResetCommand.Execute(null);
+
+        Assert.Equal(ConnectionKinds.Straight, tool.Kind);
+        Assert.False(tool.HasChanges);
+        Assert.False(tool.ResetCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void ConnectionPropertiesToolSelectedKindOptionMapsToKind()
+    {
+        using WorktopViewModel vm = CreateViewModel();
+        using var tool = new ConnectionPropertiesViewModel(new FakeTranslationService(), vm);
+        AddChain(vm, 2);
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectConnection(vm.Connections.ElementAt(0));
+        ConnectionKindOption curved = tool.KindOptions.First(
+            option => option.Kind == ConnectionKinds.Curved);
+
+        tool.SelectedKindOption = curved;
+
+        Assert.Equal(ConnectionKinds.Curved, tool.Kind);
+        Assert.True(tool.HasChanges);
+        Assert.Same(curved, tool.SelectedKindOption);
+    }
+
+    [Fact]
     public void NodePropertiesToolFollowsExternalPositionChanges()
     {
         using WorktopViewModel vm = CreateViewModel();

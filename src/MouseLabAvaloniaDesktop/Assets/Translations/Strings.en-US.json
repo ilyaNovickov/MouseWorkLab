@@ -5,6 +5,8 @@
     "ConnectionKind": "Type",
     "ConnectionKindStraight": "Straight",
     "ConnectionKindCurved": "Curved",
+    "ControlPoint1": "Point 1",
+    "ControlPoint2": "Point 2",
     "ModePanOnlyTip": "Pan the workspace",
     "ModeSelectAndMoveTip": "Select and move nodes and connections",
     "ModeDeleteTip": "Delete nodes by clicking them",

@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
+             xmlns:v="using:MouseLabAvaloniaDesktop.Views"
+             x:Class="MouseLabAvaloniaDesktop.Views.ConnectionPropertiesToolView"
+             x:DataType="vm:ConnectionPropertiesViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.needSave">
+            <Setter Property="Background" Value="#FF3D7EFF" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="4">
+        <v:ConnectionPropertiesView />
+        <StackPanel Orientation="Horizontal"
+                    Spacing="6"
+                    HorizontalAlignment="Right"
+                    Margin="0,0,6,6">
+            <Button Content="{Binding Strings.CommonSave}"
+                    Classes.needSave="{Binding HasChanges}"
+                    Command="{Binding SaveCommand}" />
+            <Button Content="{Binding Strings.CommonReset}"
+                    Command="{Binding ResetCommand}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

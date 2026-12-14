@@ -1,7 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
@@ -29,8 +29,6 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
 
     public IReadOnlyList<ConnectionKindOption> KindOptions => Worktop.ConnectionKindOptions;
 
-    public IReadOnlyList<ConnectionKinds> KindValues => Enum.GetValues<ConnectionKinds>();
-
     public ConnectionKinds Kind
     {
         get => _kind;
@@ -40,7 +38,20 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
             {
                 OnDraftChanged();
                 OnPropertyChanged(nameof(IsCurved));
+                OnPropertyChanged(nameof(SelectedKindOption));
             }
+        }
+    }
+
+    public ConnectionKindOption? SelectedKindOption
+    {
+        get => KindOptions.FirstOrDefault(option => option.Kind == Kind);
+        set
+        {
+            if (value is null || value.Kind == Kind)
+                return;
+
+            Kind = value.Kind;
         }
     }
 
@@ -150,7 +161,12 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
         Load();
     }
 
+    [RelayCommand(CanExecute = nameof(CanReset))]
+    private void Reset() => Load();
+
     private bool CanSave() => HasChanges;
+
+    private bool CanReset() => HasChanges;
 
     private void Load()
     {
@@ -186,6 +202,7 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
 
         _loading = false;
         OnPropertyChanged(nameof(Kind));
+        OnPropertyChanged(nameof(SelectedKindOption));
         OnPropertyChanged(nameof(IsCurved));
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(HasControl1XError));
@@ -195,6 +212,7 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
         OnPropertyChanged(nameof(HasErrors));
         OnPropertyChanged(nameof(HasChanges));
         SaveCommand.NotifyCanExecuteChanged();
+        ResetCommand.NotifyCanExecuteChanged();
     }
 
     private void OnDraftChanged()
@@ -210,6 +228,7 @@ public partial class ConnectionPropertiesViewModel : WorktopToolViewModel
         OnPropertyChanged(nameof(HasErrors));
         OnPropertyChanged(nameof(HasChanges));
         SaveCommand.NotifyCanExecuteChanged();
+        ResetCommand.NotifyCanExecuteChanged();
     }
 
     private bool TryGetDraft(out PointD first, out PointD second)
