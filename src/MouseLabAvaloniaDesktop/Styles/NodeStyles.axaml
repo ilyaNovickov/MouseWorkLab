@@ -40,6 +40,7 @@
     <Setter Property="VerticalAlignment" Value="Center"/>
     <Setter Property="HorizontalAlignment" Value="Center"/>
     <Setter Property="FontSize" Value="2"/>
+    <Setter Property="Foreground" Value="Black" />
   </Style>
   <Style Selector="TextBlock.nodeId.selected">
     <Setter Property="FontSize" Value="2"/>
