@@ -9,27 +9,33 @@
          сборки, а не в рантайме. Обязательно для NativeAOT - рефлексивные привязки
          не выживают после тримминга. -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <!-- Предупреждения о несовместимости с тримером/AOT -->
-	  <IsTrimmable>true</IsTrimmable>
-	  <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
-
-    <!-- Покажет все проблемные места при сборке -->
-    <TrimmerSingleWarn>false</TrimmerSingleWarn>
-    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
-    <EnableAotAnalyzer>true</EnableAotAnalyzer>
-
+    
 	  <!-- Отключаем рефлексию в System.Text.Json,
          чтобы случайно не использовать несгенерированный путь -->
 	  <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
-
 	  <!-- Avalonia + AOT требуют этого -->
 	  <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
 
-    <PublishAot>true</PublishAot>
     <!-- Dock-генератор автоматически описывает ProTranslateDiagnostic.Exception,
          хотя этот контакт в разметке дока не используется. IL2075 приходит из
          базовых методов Dock: DockableBase открывает Title/CanClose. -->
     <NoWarn>$(NoWarn);IL2026;IL2075</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PublishAot>true</PublishAot>
+    <!-- Предупреждения о несовместимости с тримером/AOT -->
+	  <IsTrimmable>true</IsTrimmable>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <!-- Покажет все проблемные места при сборке -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <EnableTrimAnalyzer>false</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>false</EnableAotAnalyzer>
   </PropertyGroup>
 
   <ItemGroup>
