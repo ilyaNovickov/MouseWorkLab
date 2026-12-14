@@ -97,6 +97,7 @@
   },
 
   "Mouse": {
+    "PropertiesTitle": "Mouse properties",
     "CpiDpi": "CPI/DPI",
     "PollingIntervalMs": "Polling interval, ms",
     "NativeSensorResolutionPpi": "Native sensor resolution, PPI",

@@ -1,7 +1,6 @@
 using System;
 using System.ComponentModel;
 using System.Globalization;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Models.Mouse;
@@ -25,7 +24,6 @@ public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsS
     ];
 
     private readonly VirtualMouse _mouse;
-    private readonly ProjectFileService _fileService;
 
     private string _cpiDpi = string.Empty;
     private string _pollingIntervalMs = string.Empty;
@@ -39,14 +37,10 @@ public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsS
     private bool _hasChanges;
     private bool _loading;
 
-    public MouseViewModel(
-        ITranslationService translation,
-        ModelingEnv modelingEnv,
-        ProjectFileService fileService)
+    public MouseViewModel(ITranslationService translation, ModelingEnv modelingEnv)
         : base(translation)
     {
         _mouse = modelingEnv.Mouse;
-        _fileService = fileService;
         LoadDrafts();
         InitialCpiDpi = _mouse.CpiDpi;
         InitialPollingIntervalMs = _mouse.PollingIntervalMs;
@@ -191,18 +185,10 @@ public sealed partial class MouseViewModel : TranslatedViewModelBase, ISettingsS
     public bool HasSensorFpsError => !TryValidateInt(_sensorFps, VirtualMouse.IsValidSensorFps, out _);
 
     [RelayCommand(CanExecute = nameof(CanSave))]
-    public async Task Save()
-    {
-        ApplyToModel();
-        await _fileService.SaveAsync(T("FileDialog.SaveProjectTitle"), T("FileDialog.JsonFilter"));
-    }
+    public void Save() => ApplyToModel();
 
     [RelayCommand(CanExecute = nameof(CanReset))]
     public void Reset() => LoadDrafts();
-
-    void ISettingsSectionViewModel.Save() => ApplyToModel();
-
-    void ISettingsSectionViewModel.Reset() => LoadDrafts();
 
     protected override void Dispose(bool disposing)
     {

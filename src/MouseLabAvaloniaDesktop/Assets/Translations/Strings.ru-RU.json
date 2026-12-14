@@ -94,6 +94,7 @@
   },
 
   "Mouse": {
+    "PropertiesTitle": "Свойства мыши",
     "CpiDpi": "CPI/DPI",
     "PollingIntervalMs": "Частота опроса, мс",
     "NativeSensorResolutionPpi": "Разрешение сенсора, PPI",

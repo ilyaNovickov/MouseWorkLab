@@ -36,7 +36,7 @@
                          <views:AppearanceSettingsView />
                      </DataTemplate>
                      <DataTemplate DataType="{x:Type mouse:MouseViewModel}">
-                         <views:MouseView />
+                         <views:MouseSettingsView />
                      </DataTemplate>
                 </ItemsControl.DataTemplates>
             </ItemsControl>

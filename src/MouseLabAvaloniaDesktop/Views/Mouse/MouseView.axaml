@@ -15,10 +15,6 @@
       <Setter Property="BorderBrush" Value="#FFE81123" />
       <Setter Property="BorderThickness" Value="2" />
     </Style>
-    <Style Selector="Button.needSave">
-      <Setter Property="Background" Value="#FF3D7EFF" />
-      <Setter Property="Foreground" Value="White" />
-    </Style>
   </UserControl.Styles>
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
     <StackPanel Margin="6" Spacing="4">
@@ -108,15 +104,6 @@
         <TextBlock Grid.Row="8" Grid.Column="1" VerticalAlignment="Center"
                    Text="{Binding MaxSpeedIps, StringFormat={}{0:0.00}}" />
       </Grid>
-      <!--
-      <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
-        <Button Content="{Binding Strings.CommonSave}"
-                Classes.needSave="{Binding HasChanges}"
-                Command="{Binding SaveCommand}" />
-        <Button Content="{Binding Strings.MouseReset}"
-                Command="{Binding ResetCommand}" />
-      </StackPanel>
-      -->
     </StackPanel>
   </ScrollViewer>
 </UserControl>

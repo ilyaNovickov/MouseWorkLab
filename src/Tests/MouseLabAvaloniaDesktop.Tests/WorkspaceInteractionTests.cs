@@ -1045,8 +1045,7 @@ public class WorkspaceInteractionTests
         out ProjectService projectService)
     {
         projectService = new ProjectService(new UiSettings(), new ModelingSettings(), env, new DockLayoutService());
-        var fileService = new ProjectFileService(new FileDialogService(), projectService);
-        return new MouseViewModel(new FakeTranslationService(), env, fileService);
+        return new MouseViewModel(new FakeTranslationService(), env);
     }
 
     [Fact]
@@ -1197,34 +1196,6 @@ public class WorkspaceInteractionTests
         Assert.Equal(2.5, env.Mouse.MaxAccelerationG);
         Assert.False(vm.HasChanges);
         Assert.False(vm.SaveCommand.CanExecute(null));
-    }
-
-    [Fact]
-    public async Task MouseViewModelSavePersistsDraftToProjectFile()
-    {
-        string path = Path.Combine(Path.GetTempPath(), $"mouselab-{Guid.NewGuid():N}.json");
-        try
-        {
-            File.Create(path).Close();
-            var env = new ModelingEnv(new MatrixRandomizer());
-            using var vm = CreateMouseViewModel(env, out ProjectService projectService);
-            projectService.SaveTo(path);
-
-            vm.CpiDpi = "1600";
-            vm.SensorFps = "12000";
-            await vm.Save();
-
-            var loadedEnv = new ModelingEnv(new MatrixRandomizer());
-            new ProjectService(new UiSettings(), new ModelingSettings(), loadedEnv, new DockLayoutService())
-                .Load(path);
-            Assert.Equal(1600, loadedEnv.Mouse.CpiDpi);
-            Assert.Equal(12000, loadedEnv.Mouse.SensorFps);
-        }
-        finally
-        {
-            if (File.Exists(path))
-                File.Delete(path);
-        }
     }
 
     [Fact]

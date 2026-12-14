@@ -1,28 +1,26 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d"
-             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels"
+             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Mouse"
              xmlns:v="using:MouseLabAvaloniaDesktop.Views"
-             x:DataType="vm:MouseToolViewModel"
+             x:DataType="vm:MouseViewModel"
              x:Class="MouseLabAvaloniaDesktop.Views.MouseToolView">
-  <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                VerticalScrollBarVisibility="Auto">
-    <StackPanel Orientation="Vertical">
-      <v:MouseView DataContext="{Binding MouseViewModel}" 
-                   VerticalAlignment="Center" 
-                   HorizontalAlignment="Center" />
-      <StackPanel Orientation="Horizontal" 
-                  Spacing="6" 
-                  VerticalAlignment="Center"
-                  HorizontalAlignment="Center">
-        <Button Content="{Binding MouseViewModel.Strings.CommonSave}"
-                Classes.needSave="{Binding MouseViewModel.HasChanges}"
-                Command="{Binding MouseViewModel.SaveCommand}" />
-        <Button Content="{Binding MouseViewModel.Strings.MouseReset}"
-                Command="{Binding MouseViewModel.ResetCommand}" />
-      </StackPanel>
+  <UserControl.Styles>
+    <Style Selector="Button.needSave">
+      <Setter Property="Background" Value="#FF3D7EFF" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Orientation="Vertical">
+    <v:MouseView VerticalAlignment="Center" HorizontalAlignment="Center" />
+    <StackPanel Orientation="Horizontal"
+                Spacing="6"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center">
+      <Button Content="{Binding Strings.CommonSave}"
+              Classes.needSave="{Binding HasChanges}"
+              Command="{Binding SaveCommand}" />
+      <Button Content="{Binding Strings.MouseReset}"
+              Command="{Binding ResetCommand}" />
     </StackPanel>
-  </ScrollViewer>
+  </StackPanel>
 </UserControl>

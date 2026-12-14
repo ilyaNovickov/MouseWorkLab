@@ -19,11 +19,11 @@ public partial class SettingsWindowViewModel : TranslatedViewModelBase, IDialogR
         ProjectFileService projectFileService,
         ModelingSettingsViewModel modelingSettingsViewModel,
         AppearanceSettingsViewModel appearanceSettingsViewModel,
-        MouseSettingsViewModel mouseSettingsViewModel) : base(translation)
+        MouseViewModel mouseViewModel) : base(translation)
     {
         _projectFileService = projectFileService;
 
-        SettingsVM = [modelingSettingsViewModel, appearanceSettingsViewModel, mouseSettingsViewModel];
+        SettingsVM = [modelingSettingsViewModel, appearanceSettingsViewModel, mouseViewModel];
     }
 
     public Action<bool>? CloseAction { get; set; }

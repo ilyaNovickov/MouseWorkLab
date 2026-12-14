@@ -82,9 +82,7 @@ namespace MouseLabAvaloniaDesktop;
     GenerateRuntimeTypeFallbackMethods = false,
     DataTemplateMatchTypes = new[] { typeof(ViewModelBase) })]
 [StaticViewMapping(typeof(WorktopViewModel), typeof(WorktopView))]
-[StaticViewMapping(typeof(MouseViewModel), typeof(MouseView))]
-[StaticViewMapping(typeof(MouseSettingsViewModel), typeof(MouseSettingsView))]
-[StaticViewMapping(typeof(MouseToolViewModel), typeof(MouseToolView))]
+[StaticViewMapping(typeof(MouseViewModel), typeof(MouseToolView))]
 [StaticViewMapping(typeof(NodeListViewModel), typeof(NodeListView))]
 [StaticViewMapping(typeof(ConnectionListViewModel), typeof(ConnectionListView))]
 [StaticViewMapping(typeof(NodePropertiesViewModel), typeof(NodePropertiesView))]
