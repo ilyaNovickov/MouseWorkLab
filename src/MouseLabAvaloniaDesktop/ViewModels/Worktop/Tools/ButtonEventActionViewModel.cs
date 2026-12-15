@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 
 namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
@@ -16,15 +19,44 @@ public sealed partial class ButtonEventActionViewModel : ObservableObject
     private bool _hasWheelError;
     private bool _hasWheelSpeedError;
 
-    public ButtonEventActionViewModel(ButtonEventAction action)
+    public ButtonEventActionViewModel(
+        ButtonEventAction action,
+        IReadOnlyList<ButtonOption> buttonOptions,
+        IReadOnlyList<ButtonActionOption> buttonActionOptions)
     {
         _action = action;
+        ButtonOptions = buttonOptions;
+        ButtonActionOptions = buttonActionOptions;
         _timeMsText = Format(action.TimeMs);
         _wheelText = action.Wheel.ToString(CultureInfo.CurrentCulture);
         _wheelSpeedText = Format(action.WheelSpeedUnitsPerSecond);
     }
 
     public ButtonEventAction Model => _action;
+
+    public IReadOnlyList<ButtonOption> ButtonOptions { get; }
+
+    public IReadOnlyList<ButtonActionOption> ButtonActionOptions { get; }
+
+    public ButtonOption? SelectedButton
+    {
+        get => ButtonOptions.FirstOrDefault(option => option.Value == Buttons);
+        set
+        {
+            if (value is not null)
+                Buttons = value.Value;
+        }
+    }
+
+    public ButtonActionOption? SelectedButtonAction
+    {
+        get => ButtonActionOptions.FirstOrDefault(option => option.Value == ButtonAction);
+        set
+        {
+            if (value is not null)
+                ButtonAction = value.Value;
+        }
+    }
 
     public Buttons Buttons
     {
@@ -36,6 +68,7 @@ public sealed partial class ButtonEventActionViewModel : ObservableObject
 
             _action.Buttons = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(SelectedButton));
         }
     }
 
@@ -49,6 +82,7 @@ public sealed partial class ButtonEventActionViewModel : ObservableObject
 
             _action.ButtonAction = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(SelectedButtonAction));
         }
     }
 

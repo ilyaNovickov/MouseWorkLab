@@ -164,4 +164,31 @@ public class MouseActionViewModelTests
         item.TimeMsText = "100";
         Assert.False(tool.HasActionTruncation);
     }
+
+    [Fact]
+    public void ActionViewModelMapsLocalizedOptionsToEnums()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new MovementPropertiesViewModel(new FakeTranslationService(), vm);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(Assert.Single(vm.Nodes));
+
+        tool.AddActionCommand.Execute(null);
+        ButtonEventActionViewModel item = Assert.Single(tool.Actions);
+        ButtonEventAction model = Assert.Single(
+            Assert.Single(env.WorktopModel.Nodes).MovementSettings.Actions);
+
+        item.SelectedButton = item.ButtonOptions.First(option => option.Value == Buttons.Right);
+        Assert.Equal(Buttons.Right, model.Buttons);
+
+        item.Buttons = Buttons.Middle;
+        Assert.Equal(Buttons.Middle, item.SelectedButton.Value);
+
+        item.SelectedButtonAction = item.ButtonActionOptions.First(
+            option => option.Value == ButtonActions.Pressed);
+        Assert.Equal(ButtonActions.Pressed, model.ButtonAction);
+    }
 }

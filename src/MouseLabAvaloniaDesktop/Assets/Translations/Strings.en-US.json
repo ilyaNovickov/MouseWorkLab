@@ -95,7 +95,22 @@
     "Delay": "Delay, ms",
     "WheelBeforeMovement": "Wheel before movement, units",
     "FinalSpeed": "Final speed, in/s",
-    "EstimatedMovementTime": "Estimated movement time, ms"
+    "EstimatedMovementTime": "Estimated movement time, ms",
+    "ActionsTitle": "Mouse actions",
+    "AddAction": "Add action",
+    "RemoveAction": "Remove action",
+    "ActionTruncation": "Actions exceed estimated movement time; extra actions will be truncated",
+    "ActionButton": "Button",
+    "ActionType": "Event",
+    "ActionTime": "Duration, ms",
+    "ActionWheel": "Wheel, units",
+    "ActionWheelSpeed": "Wheel speed, units/s",
+    "ButtonNone": "None",
+    "ButtonLeft": "Left",
+    "ButtonRight": "Right",
+    "ButtonMiddle": "Middle",
+    "ButtonPressed": "Press",
+    "ButtonRelease": "Release"
   },
 
   "Mouse": {

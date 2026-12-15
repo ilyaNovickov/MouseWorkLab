@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.Input;
+using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Mouse;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
@@ -23,6 +24,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     ];
 
     private readonly VirtualMouse _mouse;
+    private readonly List<ButtonOption> _buttonOptions;
+    private readonly List<ButtonActionOption> _buttonActionOptions;
 
     private NodeViewModel? _current;
     private MovementSettings? _settings;
@@ -39,6 +42,18 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         : base(translation, worktop)
     {
         _mouse = worktop.Mouse;
+        _buttonOptions =
+        [
+            new ButtonOption(Strings.Observe_MovementButtonNone(), Buttons.None),
+            new ButtonOption(Strings.Observe_MovementButtonLeft(), Buttons.Left),
+            new ButtonOption(Strings.Observe_MovementButtonRight(), Buttons.Right),
+            new ButtonOption(Strings.Observe_MovementButtonMiddle(), Buttons.Middle)
+        ];
+        _buttonActionOptions =
+        [
+            new ButtonActionOption(Strings.Observe_MovementButtonPressed(), ButtonActions.Pressed),
+            new ButtonActionOption(Strings.Observe_MovementButtonRelease(), ButtonActions.Release)
+        ];
         _mouse.PropertyChanged += Mouse_PropertyChanged;
         Load();
     }
@@ -161,6 +176,12 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         {
             Unsubscribe();
             _mouse.PropertyChanged -= Mouse_PropertyChanged;
+
+            foreach (ButtonOption option in _buttonOptions)
+                option.Dispose();
+
+            foreach (ButtonActionOption option in _buttonActionOptions)
+                option.Dispose();
         }
 
         base.Dispose(disposing);
@@ -291,7 +312,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         {
             foreach (ButtonEventAction action in _settings.Actions)
             {
-                var item = new ButtonEventActionViewModel(action);
+                var item = new ButtonEventActionViewModel(
+                    action, _buttonOptions, _buttonActionOptions);
                 item.PropertyChanged += Action_PropertyChanged;
                 _actions.Add(item);
             }

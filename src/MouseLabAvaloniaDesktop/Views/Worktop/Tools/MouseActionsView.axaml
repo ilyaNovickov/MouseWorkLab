@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools"
+             x:Class="MouseLabAvaloniaDesktop.Views.MouseActionsView"
+             x:DataType="vm:MovementPropertiesViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBox.prop.error">
+            <Setter Property="BorderBrush" Value="#FFE81123" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Strings.MovementActionsTitle}" FontWeight="Bold" />
+        <StackPanel Orientation="Horizontal" Spacing="4">
+            <Button Content="{Binding Strings.MovementAddAction}"
+                    Command="{Binding AddActionCommand}" />
+            <Button Content="{Binding Strings.MovementRemoveAction}"
+                    Command="{Binding RemoveActionCommand}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="90,90,*,*,*" ColumnSpacing="4">
+            <TextBlock Grid.Column="0" Text="{Binding Strings.MovementActionButton}" />
+            <TextBlock Grid.Column="1" Text="{Binding Strings.MovementActionType}" />
+            <TextBlock Grid.Column="2" Text="{Binding Strings.MovementActionTime}" />
+            <TextBlock Grid.Column="3" Text="{Binding Strings.MovementActionWheel}" />
+            <TextBlock Grid.Column="4" Text="{Binding Strings.MovementActionWheelSpeed}" />
+        </Grid>
+        <ListBox ItemsSource="{Binding Actions}"
+                 SelectedItem="{Binding SelectedAction}"
+                 MaxHeight="200">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="vm:ButtonEventActionViewModel">
+                    <Grid ColumnDefinitions="90,90,*,*,*" ColumnSpacing="4">
+                        <ComboBox Grid.Column="0"
+                                  ItemsSource="{Binding ButtonOptions}"
+                                  SelectedItem="{Binding SelectedButton}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName.Value}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <ComboBox Grid.Column="1"
+                                  ItemsSource="{Binding ButtonActionOptions}"
+                                  SelectedItem="{Binding SelectedButtonAction}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DisplayName.Value}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBox Grid.Column="2"
+                                 Classes="prop"
+                                 Classes.error="{Binding HasTimeError}"
+                                 Text="{Binding TimeMsText}" />
+                        <TextBox Grid.Column="3"
+                                 Classes="prop"
+                                 Classes.error="{Binding HasWheelError}"
+                                 Text="{Binding WheelText}" />
+                        <TextBox Grid.Column="4"
+                                 Classes="prop"
+                                 Classes.error="{Binding HasWheelSpeedError}"
+                                 Text="{Binding WheelSpeedText}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="{Binding Strings.MovementActionTruncation}"
+                   IsVisible="{Binding HasActionTruncation}"
+                   Foreground="#FFE81123"
+                   TextWrapping="Wrap" />
+    </StackPanel>
+</UserControl>

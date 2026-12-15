@@ -92,7 +92,22 @@
     "Delay": "Задержка, мс",
     "WheelBeforeMovement": "Прокрутка перед движением, ед.",
     "FinalSpeed": "Конечная скорость, дюйм/с",
-    "EstimatedMovementTime": "Расчётное время движения, мс"
+    "EstimatedMovementTime": "Расчётное время движения, мс",
+    "ActionsTitle": "Действия мыши",
+    "AddAction": "Добавить действие",
+    "RemoveAction": "Удалить действие",
+    "ActionTruncation": "Действия превышают расчётное время движения; лишние действия будут обрезаны",
+    "ActionButton": "Кнопка",
+    "ActionType": "Событие",
+    "ActionTime": "Длительность, мс",
+    "ActionWheel": "Колёсико, ед.",
+    "ActionWheelSpeed": "Скорость колёсика, ед./с",
+    "ButtonNone": "Нет",
+    "ButtonLeft": "Левая",
+    "ButtonRight": "Правая",
+    "ButtonMiddle": "Средняя",
+    "ButtonPressed": "Нажатие",
+    "ButtonRelease": "Отпускание"
   },
 
   "Mouse": {
