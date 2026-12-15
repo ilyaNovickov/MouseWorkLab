@@ -13,5 +13,7 @@ namespace MouseLabAvaloniaDesktop.Models.DTO
         public int WheelBeforeMovement { get; set; } = 0;
 
         public List<ButtonEventActionDto> Actions { get; set; } = new();
+
+        public bool IsRaised { get; set; } = false;
     }
 }

@@ -33,6 +33,7 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     private string _accelerationText = string.Empty;
     private string _delayText = string.Empty;
     private string _wheelBeforeMovementText = string.Empty;
+    private bool _isRaised;
     private readonly ObservableCollection<ButtonEventActionViewModel> _actions = new();
     private ButtonEventActionViewModel? _selectedAction;
     private bool _dirty;
@@ -98,6 +99,16 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         }
     }
 
+    public bool IsRaised
+    {
+        get => _isRaised;
+        set
+        {
+            if (SetProperty(ref _isRaised, value))
+                OnDraftChanged();
+        }
+    }
+
     public bool HasInitialSpeedError =>
         !TryValidateDouble(_initialSpeedText, MovementSettings.IsValidInitialSpeed, out _);
 
@@ -131,7 +142,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
             return initialSpeed != _settings.InitialSpeed
                 || acceleration != _settings.Acceleration
                 || delayMs != _settings.DelayMs
-                || wheelBeforeMovement != _settings.WheelBeforeMovement;
+                || wheelBeforeMovement != _settings.WheelBeforeMovement
+                || _isRaised != _settings.IsRaised;
         }
     }
 
@@ -198,7 +210,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
             ParseDouble(_initialSpeedText),
             ParseDouble(_accelerationText),
             ParseInt(_delayText),
-            ParseInt(_wheelBeforeMovementText));
+            ParseInt(_wheelBeforeMovementText),
+            _isRaised);
         Load();
     }
 
@@ -253,6 +266,7 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
             .ToString(CultureInfo.CurrentCulture);
         _wheelBeforeMovementText = (_settings?.WheelBeforeMovement
             ?? MovementSettings.DefaultWheelBeforeMovement).ToString(CultureInfo.CurrentCulture);
+        _isRaised = _settings?.IsRaised ?? MovementSettings.DefaultIsRaised;
 
         RebuildActions();
 
@@ -281,6 +295,7 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(HasErrors));
         OnPropertyChanged(nameof(HasChanges));
+        OnPropertyChanged(nameof(IsRaised));
         NotifyComputed();
 
         foreach (string propertyName in ErrorProperties)

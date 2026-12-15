@@ -384,7 +384,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
 
         public void ApplyMovementSettings(
             NodeViewModel node, double initialSpeed, double acceleration, int delayMs,
-            int wheelBeforeMovement)
+            int wheelBeforeMovement, bool isRaised)
         {
             if (!Nodes.Contains(node))
                 return;
@@ -397,6 +397,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             settings.TrySetAcceleration(acceleration);
             settings.TrySetDelayMs(delayMs);
             settings.WheelBeforeMovement = wheelBeforeMovement;
+            settings.IsRaised = isRaised;
         }
 
         public bool AddMovementAction(NodeViewModel node, ButtonEventAction action)

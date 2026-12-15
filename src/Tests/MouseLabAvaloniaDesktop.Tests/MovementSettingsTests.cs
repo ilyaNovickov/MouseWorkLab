@@ -104,6 +104,7 @@ public class MovementSettingsTests
             node.MovementSettings.TrySetAcceleration(2.25d);
             node.MovementSettings.TrySetDelayMs(30);
             node.MovementSettings.WheelBeforeMovement = -3;
+            node.MovementSettings.IsRaised = true;
 
             service.SaveTo(path);
 
@@ -116,6 +117,7 @@ public class MovementSettingsTests
             Assert.Equal(2.25d, loaded.Acceleration);
             Assert.Equal(30, loaded.DelayMs);
             Assert.Equal(-3, loaded.WheelBeforeMovement);
+            Assert.True(loaded.IsRaised);
         }
         finally
         {
@@ -143,6 +145,7 @@ public class MovementSettingsTests
             Assert.Equal(0d, loaded.Acceleration);
             Assert.Equal(0, loaded.DelayMs);
             Assert.Equal(0, loaded.WheelBeforeMovement);
+            Assert.False(loaded.IsRaised);
             Assert.Empty(loaded.Actions);
         }
         finally
@@ -396,5 +399,36 @@ public class MovementSettingsTests
         Assert.True(tool.HasWheelBeforeMovementError);
         Assert.False(tool.HasChanges);
         Assert.False(tool.SaveCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void MovementPropertiesToolSavesAndResetsRaisedState()
+    {
+        var env = new ModelingEnv(new MatrixRandomizer());
+        using var vm = new WorktopViewModel(new FakeTranslationService(), env, new ModelingSettings());
+        using var tool = new MovementPropertiesViewModel(new FakeTranslationService(), vm);
+
+        vm.OnCanvasPressed(new ModelsPoint(110, 110));
+        WorktopNode node = Assert.Single(env.WorktopModel.Nodes);
+        vm.SetMode(WorkspaceMode.SelectAndMove);
+        vm.SelectNode(Assert.Single(vm.Nodes));
+
+        Assert.False(tool.IsRaised);
+
+        tool.IsRaised = true;
+        Assert.True(tool.HasChanges);
+        Assert.True(tool.SaveCommand.CanExecute(null));
+        tool.SaveCommand.Execute(null);
+
+        Assert.True(node.MovementSettings.IsRaised);
+        Assert.False(tool.HasChanges);
+
+        tool.IsRaised = false;
+        Assert.True(tool.HasChanges);
+        tool.ResetCommand.Execute(null);
+
+        Assert.True(tool.IsRaised);
+        Assert.True(node.MovementSettings.IsRaised);
+        Assert.False(tool.HasChanges);
     }
 }

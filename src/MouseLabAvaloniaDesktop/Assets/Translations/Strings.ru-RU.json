@@ -107,7 +107,8 @@
     "ButtonRight": "Правая",
     "ButtonMiddle": "Средняя",
     "ButtonPressed": "Нажатие",
-    "ButtonRelease": "Отпускание"
+    "ButtonRelease": "Отпускание",
+    "IsRaised": "Мышь поднята над столом"
   },
 
   "Mouse": {

@@ -13,11 +13,13 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
         public const int DefaultDelayMs = 0;
         public const int DefaultWheelBeforeMovement = 0;
         public const int MaxActions = 512;
+        public const bool DefaultIsRaised = false;
 
         private double _initialSpeed = DefaultInitialSpeed;
         private double _acceleration = DefaultAcceleration;
         private int _delayMs = DefaultDelayMs;
         private int _wheelBeforeMovement = DefaultWheelBeforeMovement;
+        private bool _isRaised = DefaultIsRaised;
         private readonly List<ButtonEventAction> _actions = new();
         private bool _hasInitialSpeedError;
         private bool _hasAccelerationError;
@@ -45,6 +47,12 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
         {
             get => _wheelBeforeMovement;
             set => SetProperty(ref _wheelBeforeMovement, value);
+        }
+
+        public bool IsRaised
+        {
+            get => _isRaised;
+            set => SetProperty(ref _isRaised, value);
         }
 
         public IReadOnlyList<ButtonEventAction> Actions => _actions;
@@ -81,6 +89,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             Acceleration = Acceleration,
             DelayMs = DelayMs,
             WheelBeforeMovement = WheelBeforeMovement,
+            IsRaised = IsRaised,
             Actions = _actions.Select(action => action.ToDto()).ToList()
         };
 
@@ -90,6 +99,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             TrySetAcceleration(value.Acceleration);
             TrySetDelayMs(value.DelayMs);
             WheelBeforeMovement = value.WheelBeforeMovement;
+            IsRaised = value.IsRaised;
 
             ClearActions();
             if (value.Actions is null)

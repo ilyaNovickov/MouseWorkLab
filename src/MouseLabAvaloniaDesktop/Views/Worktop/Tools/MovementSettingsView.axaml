@@ -28,6 +28,8 @@
         <TextBox Classes="prop"
                  Classes.error="{Binding HasWheelBeforeMovementError}"
                  Text="{Binding WheelBeforeMovementText}" />
+        <CheckBox Content="{Binding Strings.MovementIsRaised}"
+                  IsChecked="{Binding IsRaised, Mode=TwoWay}" />
         <TextBlock Text="{Binding Strings.MovementFinalSpeed}" />
         <TextBlock Text="{Binding FinalSpeed, StringFormat={}{0:0.00}}" />
         <TextBlock Text="{Binding Strings.MovementEstimatedMovementTime}" />

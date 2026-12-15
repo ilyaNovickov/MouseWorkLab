@@ -110,7 +110,8 @@
     "ButtonRight": "Right",
     "ButtonMiddle": "Middle",
     "ButtonPressed": "Press",
-    "ButtonRelease": "Release"
+    "ButtonRelease": "Release",
+    "IsRaised": "Mouse raised from table"
   },
 
   "Mouse": {
