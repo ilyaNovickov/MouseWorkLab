@@ -53,6 +53,27 @@
                 "linux-x64"
             ],
             "problemMatcher": []
+        },
+        {
+            "label": "proj dotnet build (Debug)",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "build",
+                "${workspaceFolder}/src/MouseLabAvaloniaDesktop/MouseLabAvaloniaDesktop.csproj",
+                "-v",
+                "d",
+                "-c",
+                "Debug",
+                "-r",
+                "linux-x64",
+                "/p:GenerateFullPaths=true"
+            ],
+            "problemMatcher": "$msCompile",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
         }
     ]
 }
