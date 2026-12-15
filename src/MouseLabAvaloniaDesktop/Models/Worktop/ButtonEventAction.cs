@@ -1,8 +1,11 @@
 using System;
+using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using MouseLabAvaloniaDesktop.Models.DTO;
 
 namespace MouseLabAvaloniaDesktop.Models.Worktop;
 
+[JsonConverter(typeof(JsonStringEnumConverter<Buttons>))]
 public enum Buttons
 {
     None = 0b000,
@@ -11,13 +14,14 @@ public enum Buttons
     Middle = 0b100
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<ButtonActions>))]
 public enum ButtonActions
 {
     Pressed,
     Release
 }
 
-public sealed class ButtonEventAction : ObservableObject
+public sealed class ButtonEventAction : ObservableObject, IDataTransferObject<ButtonEventActionDto>
 {
     #region Const
     public const Buttons DefaultButton = Buttons.None;
@@ -125,6 +129,24 @@ public sealed class ButtonEventAction : ObservableObject
     public bool TrySetWheelSpeed(double value) =>
             TrySet(value, IsValidWheelSpeed, ref _hasWheelSpeedError, nameof(HasWheelSpeedError), x => WheelSpeedUnitsPerSecond = x);
     #endregion
+
+    public ButtonEventActionDto ToDto() => new()
+    {
+        Button = Buttons,
+        ButtonAction = ButtonAction,
+        TimeMs = TimeMs,
+        Wheel = Wheel,
+        WheelSpeedUnitsPerSecond = WheelSpeedUnitsPerSecond
+    };
+
+    public void LoadDto(ButtonEventActionDto value)
+    {
+        Buttons = value.Button;
+        ButtonAction = value.ButtonAction;
+        TrySetTime(value.TimeMs);
+        TrySetWheel(value.Wheel);
+        TrySetWheelSpeed(value.WheelSpeedUnitsPerSecond);
+    }
 
     private bool TrySet<T>(T value, Func<T, bool> isValid, ref bool hasError, string errorProperty, Action<T> assign)
     {

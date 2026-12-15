@@ -143,6 +143,7 @@ public class MovementSettingsTests
             Assert.Equal(0d, loaded.Acceleration);
             Assert.Equal(0, loaded.DelayMs);
             Assert.Equal(0, loaded.WheelBeforeMovement);
+            Assert.Empty(loaded.Actions);
         }
         finally
         {

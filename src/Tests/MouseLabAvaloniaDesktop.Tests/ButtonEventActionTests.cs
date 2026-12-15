@@ -86,4 +86,16 @@ public class ButtonEventActionTests
 
         Assert.True(env.WorktopModel.IsActionListTruncated(source.Id, 50d));
     }
+
+    [Fact]
+    public void MovementSettingsStopsAddingActionsAtLimit()
+    {
+        var settings = new MovementSettings();
+
+        for (int i = 0; i < 512; i++)
+            Assert.True(settings.AddAction(new ButtonEventAction()));
+
+        Assert.False(settings.AddAction(new ButtonEventAction()));
+        Assert.Equal(512, settings.Actions.Count);
+    }
 }

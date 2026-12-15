@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MouseLabAvaloniaDesktop.Models.DTO;
 
@@ -11,6 +12,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
         public const double DefaultAcceleration = 0d;
         public const int DefaultDelayMs = 0;
         public const int DefaultWheelBeforeMovement = 0;
+        public const int MaxActions = 512;
 
         private double _initialSpeed = DefaultInitialSpeed;
         private double _acceleration = DefaultAcceleration;
@@ -78,7 +80,8 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             InitialSpeed = InitialSpeed,
             Acceleration = Acceleration,
             DelayMs = DelayMs,
-            WheelBeforeMovement = WheelBeforeMovement
+            WheelBeforeMovement = WheelBeforeMovement,
+            Actions = _actions.Select(action => action.ToDto()).ToList()
         };
 
         public void LoadDto(MovementSettingsDto value)
@@ -87,12 +90,27 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             TrySetAcceleration(value.Acceleration);
             TrySetDelayMs(value.DelayMs);
             WheelBeforeMovement = value.WheelBeforeMovement;
+
+            ClearActions();
+            if (value.Actions is null)
+                return;
+
+            foreach (ButtonEventActionDto saved in value.Actions.Take(MaxActions))
+            {
+                var action = new ButtonEventAction();
+                action.LoadDto(saved);
+                AddAction(action);
+            }
         }
 
-        public void AddAction(ButtonEventAction action)
+        public bool AddAction(ButtonEventAction action)
         {
+            if (_actions.Count >= MaxActions)
+                return false;
+
             _actions.Add(action);
             OnPropertyChanged(nameof(Actions));
+            return true;
         }
 
         public bool RemoveAction(ButtonEventAction action)

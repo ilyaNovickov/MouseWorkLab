@@ -399,6 +399,26 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             settings.WheelBeforeMovement = wheelBeforeMovement;
         }
 
+        public bool AddMovementAction(NodeViewModel node, ButtonEventAction action)
+        {
+            if (!Nodes.Contains(node))
+                return false;
+
+            return _modelingEnv.WorktopModel.FindNode(node.Id)?.MovementSettings.AddAction(action) ?? false;
+        }
+
+        public bool RemoveMovementAction(NodeViewModel node, ButtonEventAction action)
+        {
+            if (!Nodes.Contains(node))
+                return false;
+
+            return _modelingEnv.WorktopModel.FindNode(node.Id)?.MovementSettings.RemoveAction(action) ?? false;
+        }
+
+        public bool IsActionListTruncated(NodeViewModel node) =>
+            Nodes.Contains(node) && _modelingEnv.WorktopModel.IsActionListTruncated(
+                node.Id, _modelingEnv.Mouse.NativeSensorResolutionPpi);
+
         public double GetFinalSpeed(NodeViewModel node) =>
             Nodes.Contains(node)
                 ? _modelingEnv.WorktopModel.GetFinalSpeed(

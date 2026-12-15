@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MouseLabAvaloniaDesktop.Models.DTO
 {
     public class MovementSettingsDto
@@ -9,5 +11,7 @@ namespace MouseLabAvaloniaDesktop.Models.DTO
         public int DelayMs { get; set; } = 0;
 
         public int WheelBeforeMovement { get; set; } = 0;
+
+        public List<ButtonEventActionDto> Actions { get; set; } = new();
     }
 }

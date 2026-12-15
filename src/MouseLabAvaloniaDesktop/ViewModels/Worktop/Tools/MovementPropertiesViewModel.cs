@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Models.Mouse;
 using MouseLabAvaloniaDesktop.Models.Worktop;
@@ -27,6 +30,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     private string _accelerationText = string.Empty;
     private string _delayText = string.Empty;
     private string _wheelBeforeMovementText = string.Empty;
+    private readonly ObservableCollection<ButtonEventActionViewModel> _actions = new();
+    private ButtonEventActionViewModel? _selectedAction;
     private bool _dirty;
     private bool _loading;
 
@@ -120,6 +125,23 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     public double EstimatedMovementTimeMs =>
         _current is null ? 0d : Worktop.GetEstimatedMovementTimeMs(_current);
 
+    public bool HasActionTruncation =>
+        _current is not null && Worktop.IsActionListTruncated(_current);
+
+    public IReadOnlyCollection<ButtonEventActionViewModel> Actions => _actions;
+
+    public ButtonEventActionViewModel? SelectedAction
+    {
+        get => _selectedAction;
+        set
+        {
+            if (!SetProperty(ref _selectedAction, value))
+                return;
+
+            RemoveActionCommand.NotifyCanExecuteChanged();
+        }
+    }
+
     protected override void OnWorktopPropertyChanged(string? propertyName)
     {
         if (propertyName == nameof(WorktopViewModel.SelectedNode)
@@ -162,9 +184,32 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     [RelayCommand(CanExecute = nameof(CanReset))]
     private void Reset() => Load();
 
+    [RelayCommand(CanExecute = nameof(CanAddAction))]
+    private void AddAction()
+    {
+        if (_current is null || !Worktop.AddMovementAction(_current, new ButtonEventAction()))
+            return;
+
+        SelectedAction = _actions.LastOrDefault();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRemoveAction))]
+    private void RemoveAction()
+    {
+        if (_current is null || SelectedAction is null)
+            return;
+
+        Worktop.RemoveMovementAction(_current, SelectedAction.Model);
+    }
+
     private bool CanSave() => HasChanges;
 
     private bool CanReset() => HasChanges;
+
+    private bool CanAddAction() => _current is not null && _settings is not null
+        && _settings.Actions.Count < MovementSettings.MaxActions;
+
+    private bool CanRemoveAction() => SelectedAction is not null;
 
     private void Load()
     {
@@ -188,6 +233,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         _wheelBeforeMovementText = (_settings?.WheelBeforeMovement
             ?? MovementSettings.DefaultWheelBeforeMovement).ToString(CultureInfo.CurrentCulture);
 
+        RebuildActions();
+
         _loading = false;
         NotifyState();
     }
@@ -205,6 +252,7 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     {
         OnPropertyChanged(nameof(FinalSpeed));
         OnPropertyChanged(nameof(EstimatedMovementTimeMs));
+        OnPropertyChanged(nameof(HasActionTruncation));
     }
 
     private void NotifyState()
@@ -219,6 +267,8 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
 
         SaveCommand.NotifyCanExecuteChanged();
         ResetCommand.NotifyCanExecuteChanged();
+        AddActionCommand.NotifyCanExecuteChanged();
+        RemoveActionCommand.NotifyCanExecuteChanged();
     }
 
     private void Unsubscribe()
@@ -228,6 +278,38 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
 
         if (_settings is not null)
             _settings.PropertyChanged -= Settings_PropertyChanged;
+    }
+
+    private void RebuildActions()
+    {
+        foreach (ButtonEventActionViewModel item in _actions)
+            item.PropertyChanged -= Action_PropertyChanged;
+
+        _actions.Clear();
+
+        if (_settings is not null)
+        {
+            foreach (ButtonEventAction action in _settings.Actions)
+            {
+                var item = new ButtonEventActionViewModel(action);
+                item.PropertyChanged += Action_PropertyChanged;
+                _actions.Add(item);
+            }
+        }
+
+        if (SelectedAction is not null && !_actions.Contains(SelectedAction))
+            SelectedAction = null;
+
+        OnPropertyChanged(nameof(Actions));
+        OnPropertyChanged(nameof(HasActionTruncation));
+        AddActionCommand.NotifyCanExecuteChanged();
+        RemoveActionCommand.NotifyCanExecuteChanged();
+    }
+
+    private void Action_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ButtonEventActionViewModel.TimeMsText))
+            OnPropertyChanged(nameof(HasActionTruncation));
     }
 
     private void Observed_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -244,6 +326,14 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
 
     private void Settings_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MovementSettings.Actions))
+        {
+            if (!_dirty)
+                RebuildActions();
+
+            return;
+        }
+
         if (_dirty)
             NotifyComputed();
         else
