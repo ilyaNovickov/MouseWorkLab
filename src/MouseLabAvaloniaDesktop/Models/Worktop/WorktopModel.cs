@@ -76,6 +76,16 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             return denominator > 0d ? 2d * distanceInches / denominator * 1000d : 0d;
         }
 
+        public bool IsActionListTruncated(Guid nodeId, double pixelsPerInch)
+        {
+            WorktopNode? node = FindNode(nodeId);
+            if (node is null)
+                return false;
+
+            return node.MovementSettings.GetTotalActionsTimeMs()
+                > GetEstimatedMovementTimeMs(nodeId, pixelsPerInch);
+        }
+
         private static double ComputeFinalSpeed(MovementSettings settings, double distanceInches)
         {
             double initialSpeed = settings.InitialSpeed;

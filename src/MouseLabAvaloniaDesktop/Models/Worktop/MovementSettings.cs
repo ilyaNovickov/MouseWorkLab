@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MouseLabAvaloniaDesktop.Models.DTO;
 
@@ -15,6 +16,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
         private double _acceleration = DefaultAcceleration;
         private int _delayMs = DefaultDelayMs;
         private int _wheelBeforeMovement = DefaultWheelBeforeMovement;
+        private readonly List<ButtonEventAction> _actions = new();
         private bool _hasInitialSpeedError;
         private bool _hasAccelerationError;
         private bool _hasDelayMsError;
@@ -42,6 +44,8 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             get => _wheelBeforeMovement;
             set => SetProperty(ref _wheelBeforeMovement, value);
         }
+
+        public IReadOnlyList<ButtonEventAction> Actions => _actions;
 
         public bool HasInitialSpeedError => _hasInitialSpeedError;
 
@@ -83,6 +87,39 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             TrySetAcceleration(value.Acceleration);
             TrySetDelayMs(value.DelayMs);
             WheelBeforeMovement = value.WheelBeforeMovement;
+        }
+
+        public void AddAction(ButtonEventAction action)
+        {
+            _actions.Add(action);
+            OnPropertyChanged(nameof(Actions));
+        }
+
+        public bool RemoveAction(ButtonEventAction action)
+        {
+            bool removed = _actions.Remove(action);
+            if (removed)
+                OnPropertyChanged(nameof(Actions));
+
+            return removed;
+        }
+
+        public void ClearActions()
+        {
+            if (_actions.Count == 0)
+                return;
+
+            _actions.Clear();
+            OnPropertyChanged(nameof(Actions));
+        }
+
+        public double GetTotalActionsTimeMs()
+        {
+            double total = 0d;
+            foreach (ButtonEventAction action in _actions)
+                total += action.TimeMs;
+
+            return total;
         }
 
         private bool TrySet<T>(T value, Func<T, bool> isValid, ref bool hasError,

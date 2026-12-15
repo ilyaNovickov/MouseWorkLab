@@ -17,7 +17,7 @@ public enum ButtonActions
     Release
 }
 
-public class ButtonEventAction : ObservableObject//, IDataTransferObject<MovementSettingsDto>
+public sealed class ButtonEventAction : ObservableObject
 {
     #region Const
     public const Buttons DefaultButton = Buttons.None;
@@ -28,7 +28,7 @@ public class ButtonEventAction : ObservableObject//, IDataTransferObject<Movemen
 
     public const int DefaultWheel = 0;
 
-    public const double DefaultWheelChangeSpeedUnitPerSec = 0;
+    public const double DefaultWheelSpeedUnitsPerSecond = 0;
     #endregion
 
     #region Ranges
@@ -41,9 +41,9 @@ public class ButtonEventAction : ObservableObject//, IDataTransferObject<Movemen
 
     public const int MaxWheel = sbyte.MaxValue;
 
-    public const double MaxWheelChangeSpeedUnitPerSec = 10d;
+    public const double MaxWheelSpeedUnitsPerSecond = 10d;
 
-    public const double MinWheelChangeSpeedUnitPerSec = 0d;
+    public const double MinWheelSpeedUnitsPerSecond = 0d;
     #endregion
 
 
@@ -55,7 +55,7 @@ public class ButtonEventAction : ObservableObject//, IDataTransferObject<Movemen
 
     private int _wheel = DefaultWheel;
 
-    private double _wheelSpeedUnitPerSec = DefaultWheelChangeSpeedUnitPerSec;
+    private double _wheelSpeedUnitsPerSecond = DefaultWheelSpeedUnitsPerSecond;
 
     public Buttons Buttons
     {
@@ -87,10 +87,10 @@ public class ButtonEventAction : ObservableObject//, IDataTransferObject<Movemen
         private set => SetProperty(ref _wheel, value);
     }
 
-    public double WheelSpeedUnitPerSec
+    public double WheelSpeedUnitsPerSecond
     {
-        get => _wheelSpeedUnitPerSec;
-        private set => SetProperty(ref _wheelSpeedUnitPerSec, value);
+        get => _wheelSpeedUnitsPerSecond;
+        private set => SetProperty(ref _wheelSpeedUnitsPerSecond, value);
     }
 
     #region Errors
@@ -112,7 +112,7 @@ public class ButtonEventAction : ObservableObject//, IDataTransferObject<Movemen
 
     public static bool IsValidWheel(int value) => MinWheel <= value && value <= MaxWheel;
 
-    public static bool IsValidWheelSpeed(double value) => MinWheelChangeSpeedUnitPerSec <= value && value <= MaxWheelChangeSpeedUnitPerSec;
+    public static bool IsValidWheelSpeed(double value) => MinWheelSpeedUnitsPerSecond <= value && value <= MaxWheelSpeedUnitsPerSecond;
     #endregion
 
     #region TrySet
@@ -123,7 +123,7 @@ public class ButtonEventAction : ObservableObject//, IDataTransferObject<Movemen
             TrySet(value, IsValidWheel, ref _hasWheelError, nameof(HasWheelError), x => Wheel = x);
 
     public bool TrySetWheelSpeed(double value) =>
-            TrySet(value, IsValidWheelSpeed, ref _hasWheelSpeedError, nameof(HasWheelSpeedError), x => WheelSpeedUnitPerSec = x);
+            TrySet(value, IsValidWheelSpeed, ref _hasWheelSpeedError, nameof(HasWheelSpeedError), x => WheelSpeedUnitsPerSecond = x);
     #endregion
 
     private bool TrySet<T>(T value, Func<T, bool> isValid, ref bool hasError, string errorProperty, Action<T> assign)
@@ -147,30 +147,4 @@ public class ButtonEventAction : ObservableObject//, IDataTransferObject<Movemen
         OnPropertyChanged(propertyName);
         OnPropertyChanged(nameof(IsValid));
     }
-
-    /*
-        public MouseDto ToDto() => new()
-        {
-            CpiDpi = CpiDpi,
-            PollingIntervalMs = PollingIntervalMs,
-            NativeSensorResolutionPpi = NativeSensorResolutionPpi,
-            SensorResolutionPx = SensorResolutionPx,
-            TemplateSizePx = TemplateSizePx,
-            SearchIntervalPx = SearchIntervalPx,
-            MaxAccelerationG = MaxAccelerationG,
-            SensorFps = SensorFps
-        };
-
-        public void LoadDto(MouseDto value)
-        {
-            TrySetCpiDpi(value.CpiDpi);
-            TrySetPollingIntervalMs(value.PollingIntervalMs);
-            TrySetNativeSensorResolutionPpi(value.NativeSensorResolutionPpi);
-            TrySetSensorResolutionPx(value.SensorResolutionPx);
-            TrySetTemplateSizePx(value.TemplateSizePx);
-            TrySetSearchIntervalPx(value.SearchIntervalPx);
-            TrySetMaxAccelerationG(value.MaxAccelerationG);
-            TrySetSensorFps(value.SensorFps);
-        }
-        */
 }
