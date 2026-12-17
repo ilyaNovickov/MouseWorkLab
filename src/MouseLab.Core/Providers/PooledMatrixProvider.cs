@@ -1,7 +1,9 @@
 
 
 using MouseLabAvaloniaDesktop.Models;
-using MouseLabAvaloniaDesktop.Models.PooledMatrix;
+using MouseLabAvaloniaDesktop.Models.Core;
+using MouseLabAvaloniaDesktop.Models.Matrixes.PooledMatrix;
+
 
 namespace MouseLabAvaloniaDesktop.Providers
 {

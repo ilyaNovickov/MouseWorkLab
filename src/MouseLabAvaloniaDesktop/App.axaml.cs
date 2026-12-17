@@ -50,9 +50,9 @@ public partial class App : Application
                     case nameof(projectService.UiSettings.Theme):
                         RequestedThemeVariant = projectService.UiSettings.Theme switch
                         {
-                            Models.Themes.Light => Avalonia.Styling.ThemeVariant.Light,
-                            Models.Themes.Dark => Avalonia.Styling.ThemeVariant.Dark,
-                            Models.Themes.Default or _ => Avalonia.Styling.ThemeVariant.Default
+                            Models.Settings.Themes.Light => Avalonia.Styling.ThemeVariant.Light,
+                            Models.Settings.Themes.Dark => Avalonia.Styling.ThemeVariant.Dark,
+                            Models.Settings.Themes.Default or _ => Avalonia.Styling.ThemeVariant.Default
                         };
                         break;
                     default:

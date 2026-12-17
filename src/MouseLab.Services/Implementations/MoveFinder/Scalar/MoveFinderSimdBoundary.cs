@@ -7,6 +7,7 @@ using System.Runtime.Intrinsics.Arm;
 using System.Runtime.Intrinsics.X86;
 using System.Text;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 
 
 namespace MouseLabAvaloniaDesktop.Services.Implementations.MoveFinder.Scalars

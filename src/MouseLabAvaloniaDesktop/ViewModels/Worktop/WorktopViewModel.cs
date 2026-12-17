@@ -19,6 +19,8 @@ using Avalonia.Controls.PanAndZoom;
 using Vector = Avalonia.Vector;
 using System.Linq;
 using System.Diagnostics;
+using MouseLabAvaloniaDesktop.Models.Core;
+using MouseLabAvaloniaDesktop.Models.Translated;
 
 namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
 {

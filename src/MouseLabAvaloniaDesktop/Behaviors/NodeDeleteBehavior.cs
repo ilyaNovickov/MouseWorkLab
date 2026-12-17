@@ -9,7 +9,7 @@ using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
-using ModelsPoint = MouseLabAvaloniaDesktop.Models.Point;
+using ModelsPoint = MouseLabAvaloniaDesktop.Models.Core.Point;
 
 namespace MouseLabAvaloniaDesktop.Behaviors;
 

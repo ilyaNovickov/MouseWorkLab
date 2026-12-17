@@ -8,7 +8,7 @@ using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using ModelsPoint = MouseLabAvaloniaDesktop.Models.Point;
+using ModelsPoint = MouseLabAvaloniaDesktop.Models.Core.Point;
 
 namespace MouseLabAvaloniaDesktop.Behaviors
 {

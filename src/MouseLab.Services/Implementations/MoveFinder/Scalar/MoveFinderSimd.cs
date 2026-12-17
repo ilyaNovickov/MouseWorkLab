@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
 using System.Runtime.Intrinsics.X86;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 
 
 namespace MouseLabAvaloniaDesktop.Services.Implementations.MoveFinder.Scalars

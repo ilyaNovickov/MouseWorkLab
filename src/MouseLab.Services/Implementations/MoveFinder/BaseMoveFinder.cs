@@ -10,6 +10,7 @@ using System.Text;
 using MouseLabAvaloniaDesktop.Services.Abstractions;
 using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Services.Implementations.MoveFinder.Providers;
+using MouseLabAvaloniaDesktop.Models.Core;
 
 
 

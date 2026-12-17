@@ -7,7 +7,7 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageVersion Include="System.Text.Json" Version="11.0.0" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
@@ -27,7 +27,9 @@
     <PackageVersion Include="Dock.Serializer.SystemTextJson" Version="12.2.0" />
     <PackageVersion Include="Dock.Avalonia.Diagnostics" Version="12.2.0" />
 
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+
+    <PackageVersion Include="ProTranslate.Core" Version="0.1.0" />
     <!-- Ядро ProTranslate: культуры, переводы, fallback, форматирование, кэш. -->
     <PackageVersion Include="ProTranslate.Avalonia" Version="0.1.0" />
     <!-- Регистрация сервисов в IServiceCollection. -->

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Settings;
+using MouseLabAvaloniaDesktop.Models.Translated;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using ProTranslate;
 using ProTranslate.Generated;
@@ -87,7 +88,7 @@ public partial class AppearanceSettingsViewModel : TranslatedViewModelBase, ISet
 
         if (SelectedCulture is not null)
         {
-           _projectService.UiSettings.Culture = SelectedCulture.CultureName;
+            _projectService.UiSettings.Culture = SelectedCulture.CultureName;
         }
     }
 
@@ -119,8 +120,8 @@ public partial class AppearanceSettingsViewModel : TranslatedViewModelBase, ISet
     {
 
         selectedCulture = AvailableCultures.FirstOrDefault(c => string.Equals(
-            c.CultureName, 
-            _projectService.UiSettings.Culture, 
+            c.CultureName,
+            _projectService.UiSettings.Culture,
             StringComparison.OrdinalIgnoreCase
             ));
         OnPropertyChanged(nameof(SelectedCulture));

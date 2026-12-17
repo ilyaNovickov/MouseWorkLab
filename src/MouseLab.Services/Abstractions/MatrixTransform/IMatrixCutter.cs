@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 using MouseLabAvaloniaDesktop.Providers;
 
 namespace MouseLabAvaloniaDesktop.Services.Abstractions

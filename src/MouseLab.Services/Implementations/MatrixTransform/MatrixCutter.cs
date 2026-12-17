@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
+using MouseLabAvaloniaDesktop.Models.Matrixes;
 using MouseLabAvaloniaDesktop.Providers;
 using MouseLabAvaloniaDesktop.Services.Abstractions;
 

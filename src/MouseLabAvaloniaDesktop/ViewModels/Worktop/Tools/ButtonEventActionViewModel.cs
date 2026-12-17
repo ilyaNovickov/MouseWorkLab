@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Translated;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 
 namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;

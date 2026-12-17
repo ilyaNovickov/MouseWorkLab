@@ -6,6 +6,8 @@ using MouseLabAvaloniaDesktop.Services.Abstractions;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using MouseLabAvaloniaDesktop.Models.Matrixes;
+using MouseLabAvaloniaDesktop.Models.Core;
 
 namespace MouseLabAvaloniaDesktop.Services.Implementations
 {

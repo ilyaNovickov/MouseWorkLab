@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 using Num = System.Numerics;
 
 namespace MouseLabAvaloniaDesktop.Services.Implementations.MoveFinder.Parallels

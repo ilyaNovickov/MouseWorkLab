@@ -7,6 +7,7 @@ using System.Runtime.Intrinsics.X86;
 using System.Text;
 using System.Threading.Tasks;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 
 namespace MouseLabAvaloniaDesktop.Services.Implementations.MoveFinder.Parallels
 {

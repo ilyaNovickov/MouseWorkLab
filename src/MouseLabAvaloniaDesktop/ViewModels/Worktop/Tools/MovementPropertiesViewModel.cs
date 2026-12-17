@@ -7,6 +7,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Mouse;
+using MouseLabAvaloniaDesktop.Models.Translated;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using ProTranslate;

@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 
 namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;

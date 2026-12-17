@@ -324,6 +324,7 @@ public class DockFactory : Factory, IDisposable
                 : new HostWindow()
         };
 
+
         base.InitLayout(layout);
     }
 

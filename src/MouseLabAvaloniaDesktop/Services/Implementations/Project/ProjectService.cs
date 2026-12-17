@@ -1,4 +1,5 @@
 ﻿using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 using MouseLabAvaloniaDesktop.Models.DTO;
 using MouseLabAvaloniaDesktop.Models.Settings;
 using MouseLabAvaloniaDesktop.Models.Worktop;
@@ -9,27 +10,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace MouseLabAvaloniaDesktop.Services.Implementations;
-
-[JsonSerializable(typeof(ProjectSnapshot))]
-[JsonSerializable(typeof(UiSettingsDto))]
-[JsonSerializable(typeof(ModelingSettingsDto))]
-[JsonSerializable(typeof(WorktopDto))]
-[JsonSerializable(typeof(NodeDto))]
-[JsonSerializable(typeof(MovementPropertiesDto))]
-[JsonSerializable(typeof(ButtonEventActionDto))]
-[JsonSerializable(typeof(Buttons))]
-[JsonSerializable(typeof(ButtonActions))]
-[JsonSerializable(typeof(ConnectionDto))]
-[JsonSerializable(typeof(ConnectionKinds))]
-[JsonSerializable(typeof(MouseDto))]
-[JsonSourceGenerationOptions(
-WriteIndented = true,                    // красивый вывод
-PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-)]
-internal partial class ProjectJsonContext : JsonSerializerContext
-{
-}
 
 public class ProjectService
 {

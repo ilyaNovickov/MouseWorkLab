@@ -1,4 +1,5 @@
 using System;
+using MouseLabAvaloniaDesktop.Models.Worktop;
 
 namespace MouseLabAvaloniaDesktop.Models.DTO
 {

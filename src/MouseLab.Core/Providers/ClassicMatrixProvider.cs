@@ -1,6 +1,8 @@
 using System;
 using System.Numerics;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
+using MouseLabAvaloniaDesktop.Models.Matrixes;
 
 namespace MouseLabAvaloniaDesktop.Providers;
 

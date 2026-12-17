@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Xaml.Interactivity;
+using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using System;
@@ -37,7 +38,7 @@ namespace MouseLabAvaloniaDesktop.Behaviors
         private Canvas? _canvas;
         private IPointer? _pointer;
         private Point _originPointer;
-        private Models.PointD _originControl;
+        private MouseLabAvaloniaDesktop.Models.Core.PointD _originControl;
         private bool _captured;
 
         protected override void OnAttachedToVisualTree()
@@ -105,7 +106,7 @@ namespace MouseLabAvaloniaDesktop.Behaviors
             }
 
             Vector offset = e.GetPosition(_canvas) - _originPointer;
-            var point = new Models.PointD(_originControl.X + offset.X, _originControl.Y + offset.Y);
+            var point = new MouseLabAvaloniaDesktop.Models.Core.PointD(_originControl.X + offset.X, _originControl.Y + offset.Y);
 
             _worktop.SetConnectionControlPoint(_connection, HandleIndex, point);
         }

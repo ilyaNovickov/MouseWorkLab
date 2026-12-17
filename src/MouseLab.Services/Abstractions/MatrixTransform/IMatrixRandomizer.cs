@@ -2,6 +2,7 @@
 
 using System;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 using MouseLabAvaloniaDesktop.Providers;
 
 namespace MouseLabAvaloniaDesktop.Services.Abstractions
