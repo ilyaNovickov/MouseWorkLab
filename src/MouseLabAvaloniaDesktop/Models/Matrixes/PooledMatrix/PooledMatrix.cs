@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Immutable;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 
-namespace MouseLabAvaloniaDesktop.Models.PooledMatrix;
+namespace MouseLabAvaloniaDesktop.Models.Matrixes.PooledMatrix;
 
 /// <summary>
 /// Реализация IMatrix: непрерывный байтовый буфер «ширина × высота»,

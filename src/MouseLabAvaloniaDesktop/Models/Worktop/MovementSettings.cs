@@ -6,7 +6,7 @@ using MouseLabAvaloniaDesktop.Models.DTO;
 
 namespace MouseLabAvaloniaDesktop.Models.Worktop
 {
-    public sealed class MovementSettings : ObservableObject, IDataTransferObject<MovementSettingsDto>
+    public sealed class MovementProperties : ObservableObject, IDataTransferObject<MovementPropertiesDto>
     {
         public const double DefaultInitialSpeed = 10d;
         public const double DefaultAcceleration = 0d;
@@ -83,7 +83,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             TrySet(value, IsValidDelayMs, ref _hasDelayMsError,
                    nameof(HasDelayMsError), x => DelayMs = x);
 
-        public MovementSettingsDto ToDto() => new()
+        public MovementPropertiesDto ToDto() => new()
         {
             InitialSpeed = InitialSpeed,
             Acceleration = Acceleration,
@@ -93,7 +93,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
             Actions = _actions.Select(action => action.ToDto()).ToList()
         };
 
-        public void LoadDto(MovementSettingsDto value)
+        public void LoadDto(MovementPropertiesDto value)
         {
             TrySetInitialSpeed(value.InitialSpeed);
             TrySetAcceleration(value.Acceleration);

@@ -28,7 +28,7 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     private readonly List<ButtonActionOption> _buttonActionOptions;
 
     private NodeViewModel? _current;
-    private MovementSettings? _settings;
+    private MovementProperties? _settings;
     private string _initialSpeedText = string.Empty;
     private string _accelerationText = string.Empty;
     private string _delayText = string.Empty;
@@ -110,10 +110,10 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     }
 
     public bool HasInitialSpeedError =>
-        !TryValidateDouble(_initialSpeedText, MovementSettings.IsValidInitialSpeed, out _);
+        !TryValidateDouble(_initialSpeedText, MovementProperties.IsValidInitialSpeed, out _);
 
     public bool HasAccelerationError =>
-        !TryValidateDouble(_accelerationText, MovementSettings.IsValidAcceleration, out _);
+        !TryValidateDouble(_accelerationText, MovementProperties.IsValidAcceleration, out _);
 
     public bool HasDelayError => !TryValidateInt(_delayText, out _);
 
@@ -130,9 +130,9 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         get
         {
             if (_current is null || _settings is null || !_dirty || HasErrors
-                || !TryValidateDouble(_initialSpeedText, MovementSettings.IsValidInitialSpeed,
+                || !TryValidateDouble(_initialSpeedText, MovementProperties.IsValidInitialSpeed,
                                       out double initialSpeed)
-                || !TryValidateDouble(_accelerationText, MovementSettings.IsValidAcceleration,
+                || !TryValidateDouble(_accelerationText, MovementProperties.IsValidAcceleration,
                                       out double acceleration)
                 || !TryValidateInt(_delayText, out int delayMs)
                 || !int.TryParse(_wheelBeforeMovementText, NumberStyles.Integer,
@@ -241,7 +241,7 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
     private bool CanReset() => HasChanges;
 
     private bool CanAddAction() => _current is not null && _settings is not null
-        && _settings.Actions.Count < MovementSettings.MaxActions;
+        && _settings.Actions.Count < MovementProperties.MaxActions;
 
     private bool CanRemoveAction() => SelectedAction is not null;
 
@@ -260,13 +260,13 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
         if (_settings is not null)
             _settings.PropertyChanged += Settings_PropertyChanged;
 
-        _initialSpeedText = Format(_settings?.InitialSpeed ?? MovementSettings.DefaultInitialSpeed);
-        _accelerationText = Format(_settings?.Acceleration ?? MovementSettings.DefaultAcceleration);
-        _delayText = (_settings?.DelayMs ?? MovementSettings.DefaultDelayMs)
+        _initialSpeedText = Format(_settings?.InitialSpeed ?? MovementProperties.DefaultInitialSpeed);
+        _accelerationText = Format(_settings?.Acceleration ?? MovementProperties.DefaultAcceleration);
+        _delayText = (_settings?.DelayMs ?? MovementProperties.DefaultDelayMs)
             .ToString(CultureInfo.CurrentCulture);
         _wheelBeforeMovementText = (_settings?.WheelBeforeMovement
-            ?? MovementSettings.DefaultWheelBeforeMovement).ToString(CultureInfo.CurrentCulture);
-        _isRaised = _settings?.IsRaised ?? MovementSettings.DefaultIsRaised;
+            ?? MovementProperties.DefaultWheelBeforeMovement).ToString(CultureInfo.CurrentCulture);
+        _isRaised = _settings?.IsRaised ?? MovementProperties.DefaultIsRaised;
 
         RebuildActions();
 
@@ -363,7 +363,7 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
 
     private void Settings_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MovementSettings.Actions))
+        if (e.PropertyName == nameof(MovementProperties.Actions))
         {
             if (!_dirty)
                 RebuildActions();
@@ -384,7 +384,7 @@ public partial class MovementPropertiesViewModel : WorktopToolViewModel
 
     private static bool TryValidateInt(string? text, out int value) =>
         int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out value)
-        && MovementSettings.IsValidDelayMs(value);
+        && MovementProperties.IsValidDelayMs(value);
 
     private static double ParseDouble(string text) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out double value)

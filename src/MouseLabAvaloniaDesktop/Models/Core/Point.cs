@@ -1,7 +1,8 @@
 ﻿
 using System;
 using System.Diagnostics.CodeAnalysis;
-namespace MouseLabAvaloniaDesktop.Models
+
+namespace MouseLabAvaloniaDesktop.Models.Core
 {
     public struct Point
     {

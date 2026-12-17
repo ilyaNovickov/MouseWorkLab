@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Immutable;
 
-namespace MouseLabAvaloniaDesktop.Models;
+namespace MouseLabAvaloniaDesktop.Models.Core;
 
 public interface IReadOnlyMatrix : IDisposable
 {

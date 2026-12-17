@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Immutable;
+using MouseLabAvaloniaDesktop.Models.Core;
 
-namespace MouseLabAvaloniaDesktop.Models;
+namespace MouseLabAvaloniaDesktop.Models.Matrixes;
 
 public class ReadOnlyMatrix : IReadOnlyMatrix
 {

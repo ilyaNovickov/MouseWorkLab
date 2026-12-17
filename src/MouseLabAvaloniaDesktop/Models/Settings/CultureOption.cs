@@ -1,4 +1,4 @@
-namespace MouseLabAvaloniaDesktop.Models;
+namespace MouseLabAvaloniaDesktop.Models.Settings;
 
 /// <summary>
 /// Один пункт выпадающего списка языков.

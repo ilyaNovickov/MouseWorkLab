@@ -377,7 +377,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             node.IsSelected = true;
         }
 
-        public MovementSettings? GetMovementSettings(NodeViewModel node) =>
+        public MovementProperties? GetMovementSettings(NodeViewModel node) =>
             Nodes.Contains(node)
                 ? _modelingEnv.WorktopModel.FindNode(node.Id)?.MovementSettings
                 : null;
@@ -389,7 +389,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             if (!Nodes.Contains(node))
                 return;
 
-            MovementSettings? settings = _modelingEnv.WorktopModel.FindNode(node.Id)?.MovementSettings;
+            MovementProperties? settings = _modelingEnv.WorktopModel.FindNode(node.Id)?.MovementSettings;
             if (settings is null)
                 return;
 

@@ -1,8 +1,9 @@
 using System;
+using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using ProTranslate;
 
-namespace MouseLabAvaloniaDesktop.Models;
+namespace MouseLabAvaloniaDesktop.Models.Translated;
 
 public sealed class ConnectionKindOption : IDisposable
 {

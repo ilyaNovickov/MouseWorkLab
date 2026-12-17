@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MouseLabAvaloniaDesktop.Models.DTO
 {
-    public class MovementSettingsDto
+    public class MovementPropertiesDto
     {
         public double InitialSpeed { get; set; } = 10d;
 

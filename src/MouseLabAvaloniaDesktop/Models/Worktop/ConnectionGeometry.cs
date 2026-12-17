@@ -1,5 +1,6 @@
 using System;
 using MouseLabAvaloniaDesktop.Models;
+using MouseLabAvaloniaDesktop.Models.Core;
 
 namespace MouseLabAvaloniaDesktop.Models.Worktop
 {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 
-namespace MouseLabAvaloniaDesktop.Models
+namespace MouseLabAvaloniaDesktop.Models.Core
 {
     public struct Size
     {

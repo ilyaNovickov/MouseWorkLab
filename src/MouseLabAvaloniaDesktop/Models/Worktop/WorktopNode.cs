@@ -20,6 +20,6 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
 
         public string Label { get; set; }
 
-        public MovementSettings MovementSettings { get; } = new();
+        public MovementProperties MovementSettings { get; } = new();
     }
 }

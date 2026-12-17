@@ -1,7 +1,8 @@
 using System;
+using MouseLabAvaloniaDesktop.Models.Settings;
 using ProTranslate;
 
-namespace MouseLabAvaloniaDesktop.Models
+namespace MouseLabAvaloniaDesktop.Models.Translated
 {
     public class ThemeOption : IDisposable
     {

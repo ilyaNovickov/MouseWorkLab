@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 
 
-namespace MouseLabAvaloniaDesktop.Models.PooledMatrix;
+namespace MouseLabAvaloniaDesktop.Models.Matrixes.PooledMatrix;
 
 /// <summary>
 /// Пул арендованных PooledMatrix, разбитый по размерам. Потокобезопасен:

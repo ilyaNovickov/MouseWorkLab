@@ -15,7 +15,7 @@ namespace MouseLabAvaloniaDesktop.Services.Implementations;
 [JsonSerializable(typeof(ModelingSettingsDto))]
 [JsonSerializable(typeof(WorktopDto))]
 [JsonSerializable(typeof(NodeDto))]
-[JsonSerializable(typeof(MovementSettingsDto))]
+[JsonSerializable(typeof(MovementPropertiesDto))]
 [JsonSerializable(typeof(ButtonEventActionDto))]
 [JsonSerializable(typeof(Buttons))]
 [JsonSerializable(typeof(ButtonActions))]

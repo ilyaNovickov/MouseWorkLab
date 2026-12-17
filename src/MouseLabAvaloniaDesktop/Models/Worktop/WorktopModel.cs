@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MouseLabAvaloniaDesktop.Models.Core;
 
 namespace MouseLabAvaloniaDesktop.Models.Worktop
 {
@@ -86,7 +87,7 @@ namespace MouseLabAvaloniaDesktop.Models.Worktop
                 > GetEstimatedMovementTimeMs(nodeId, pixelsPerInch);
         }
 
-        private static double ComputeFinalSpeed(MovementSettings settings, double distanceInches)
+        private static double ComputeFinalSpeed(MovementProperties settings, double distanceInches)
         {
             double initialSpeed = settings.InitialSpeed;
             return Math.Sqrt(Math.Max(0d, initialSpeed * initialSpeed

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace MouseLabAvaloniaDesktop.Models;
+namespace MouseLabAvaloniaDesktop.Models.Settings;
 
 /// <summary>
 /// Темы оформления приложения.

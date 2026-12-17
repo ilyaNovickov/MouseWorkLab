@@ -2,7 +2,7 @@ using System;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 using ProTranslate;
 
-namespace MouseLabAvaloniaDesktop.Models
+namespace MouseLabAvaloniaDesktop.Models.Translated
 {
     public sealed class ButtonActionOption : IDisposable
     {
