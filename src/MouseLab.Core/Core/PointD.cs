@@ -21,14 +21,14 @@ namespace MouseLabAvaloniaDesktop.Models.Core
         public double X { get; init; }
         public double Y { get; init; }
 
-        public bool Equals(Point point)
+        public bool Equals(PointD point)
         {
             return this.X == point.X && this.Y == point.Y;
         }
 
         public override bool Equals([NotNullWhen(true)] object? obj)
         {
-            if (obj is not Point point)
+            if (obj is not PointD point)
                 throw new Exception("The compared object is not point");
 
             return this.Equals(point);

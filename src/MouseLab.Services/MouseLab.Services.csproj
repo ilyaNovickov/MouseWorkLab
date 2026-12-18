@@ -29,6 +29,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MouseLab.Core\MouseLab.Core.csproj" />
+
+    <!--
+    <PackageReference Include="Dock.Avalonia" />
+    <PackageReference Include="Dock.Avalonia.Themes.Fluent" />
+    <PackageReference Include="Dock.Model.Avalonia" />
+    -->
+    <PackageReference Include="Dock.Model.Mvvm" />
+    <PackageReference Include="Dock.Serializer.SystemTextJson" />
   </ItemGroup>
 
 </Project>
