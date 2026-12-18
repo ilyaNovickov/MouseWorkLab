@@ -34,7 +34,7 @@ public class ButtonEventActionTests
     [Fact]
     public void MovementSettingsTracksActionListAndTotalTime()
     {
-        var settings = new MovementSettings();
+        var settings = new MovementProperties();
         Assert.Empty(settings.Actions);
         Assert.Equal(0d, settings.GetTotalActionsTimeMs(), 6);
 
@@ -90,7 +90,7 @@ public class ButtonEventActionTests
     [Fact]
     public void MovementSettingsStopsAddingActionsAtLimit()
     {
-        var settings = new MovementSettings();
+        var settings = new MovementProperties();
 
         for (int i = 0; i < 512; i++)
             Assert.True(settings.AddAction(new ButtonEventAction()));

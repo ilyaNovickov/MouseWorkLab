@@ -8,9 +8,8 @@ using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
-using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 using Xunit;
-using ModelsPoint = MouseLabAvaloniaDesktop.Models.Point;
+using ModelsPoint = MouseLabAvaloniaDesktop.Models.Core.Point;
 
 namespace MouseLabAvaloniaDesktop.Tests;
 
@@ -61,11 +60,11 @@ public class MouseActionViewModelTests
     [Fact]
     public void LoadingMovementSettingsClampsActionsToLimit()
     {
-        var dto = new MovementSettingsDto();
+        var dto = new MovementPropertiesDto();
         for (int i = 0; i < 513; i++)
             dto.Actions.Add(new ButtonEventActionDto { TimeMs = i });
 
-        var settings = new MovementSettings();
+        var settings = new MovementProperties();
 
         settings.LoadDto(dto);
 

@@ -7,9 +7,8 @@ using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.Services.Implementations;
 using MouseLabAvaloniaDesktop.Services.Implementations.Dock;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
-using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 using Xunit;
-using ModelsPoint = MouseLabAvaloniaDesktop.Models.Point;
+using ModelsPoint = MouseLabAvaloniaDesktop.Models.Core.Point;
 
 namespace MouseLabAvaloniaDesktop.Tests;
 
@@ -18,7 +17,7 @@ public class MovementSettingsTests
     [Fact]
     public void MovementSettingsRejectsNegativeAndNonFiniteValues()
     {
-        var settings = new MovementSettings();
+        var settings = new MovementProperties();
 
         Assert.False(settings.TrySetInitialSpeed(-1d));
         Assert.True(settings.HasInitialSpeedError);
@@ -34,7 +33,7 @@ public class MovementSettingsTests
     [Fact]
     public void MovementSettingsAppliesValidValuesAndClearsErrors()
     {
-        var settings = new MovementSettings();
+        var settings = new MovementProperties();
         Assert.False(settings.TrySetInitialSpeed(-1d));
 
         Assert.True(settings.TrySetInitialSpeed(12.5d));
@@ -111,7 +110,7 @@ public class MovementSettingsTests
             var loadedEnv = new ModelingEnv(new MatrixRandomizer());
             var loadedService = new ProjectService(new UiSettings(), new ModelingSettings(), loadedEnv, new DockLayoutService());
             loadedService.Load(path);
-            MovementSettings loaded = Assert.Single(loadedEnv.WorktopModel.Nodes).MovementSettings;
+            MovementProperties loaded = Assert.Single(loadedEnv.WorktopModel.Nodes).MovementSettings;
 
             Assert.Equal(12.5d, loaded.InitialSpeed);
             Assert.Equal(2.25d, loaded.Acceleration);
@@ -139,7 +138,7 @@ public class MovementSettingsTests
             var service = new ProjectService(new UiSettings(), new ModelingSettings(), env, new DockLayoutService());
 
             service.Load(path);
-            MovementSettings loaded = Assert.Single(env.WorktopModel.Nodes).MovementSettings;
+            MovementProperties loaded = Assert.Single(env.WorktopModel.Nodes).MovementSettings;
 
             Assert.Equal(10d, loaded.InitialSpeed);
             Assert.Equal(0d, loaded.Acceleration);
