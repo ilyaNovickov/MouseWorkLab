@@ -2,7 +2,7 @@ using System.ComponentModel;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using ProTranslate;
 
-namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
+namespace MouseLabAvaloniaDesktop.ViewModels.Worktop;
 
 public abstract class WorktopToolViewModel : TranslatedViewModelBase
 {

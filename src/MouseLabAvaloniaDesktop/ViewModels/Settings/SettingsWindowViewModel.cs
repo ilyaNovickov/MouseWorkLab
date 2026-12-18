@@ -40,7 +40,8 @@ public partial class SettingsWindowViewModel : TranslatedViewModelBase, IDialogR
 
         IsEnable = false;
         await _projectFileService.SaveAsync(
-            T("FileDialog.SaveProjectTitle"), T("FileDialog.JsonFilter"));
+            Strings.FileDialogSaveProjectTitle,
+            Strings.FileDialogJsonFilter);
         IsEnable = true;
     }
 

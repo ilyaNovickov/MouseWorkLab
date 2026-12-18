@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using ProTranslate;
 
-namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
+namespace MouseLabAvaloniaDesktop.ViewModels.Worktop;
 
 public partial class NodeListViewModel : WorktopToolViewModel
 {

@@ -6,7 +6,6 @@ using Dock.Model.Core;
 using MouseLabAvaloniaDesktop.ViewModels;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Mouse;
-using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 using MouseLabAvaloniaDesktop.Views;
 using StaticViewLocator;
 

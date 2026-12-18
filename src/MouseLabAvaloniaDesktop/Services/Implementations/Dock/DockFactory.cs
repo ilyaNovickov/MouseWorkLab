@@ -10,7 +10,6 @@ using Dock.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Mouse;
-using MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
 using ProTranslate;
 using ProTranslate.Generated;
 

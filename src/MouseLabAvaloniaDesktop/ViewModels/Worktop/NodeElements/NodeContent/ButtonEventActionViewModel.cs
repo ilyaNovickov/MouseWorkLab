@@ -7,9 +7,9 @@ using MouseLabAvaloniaDesktop.Models;
 using MouseLabAvaloniaDesktop.Models.Translated;
 using MouseLabAvaloniaDesktop.Models.Worktop;
 
-namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
+namespace MouseLabAvaloniaDesktop.ViewModels.Worktop;
 
-public sealed partial class ButtonEventActionViewModel : ObservableObject
+public sealed partial class ButtonEventActionViewModel : ViewModelBase
 {
     private readonly ButtonEventAction _action;
 

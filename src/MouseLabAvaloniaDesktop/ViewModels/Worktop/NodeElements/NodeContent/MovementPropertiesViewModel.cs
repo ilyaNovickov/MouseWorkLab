@@ -12,7 +12,7 @@ using MouseLabAvaloniaDesktop.Models.Worktop;
 using MouseLabAvaloniaDesktop.ViewModels.Worktop.NodesAndMore;
 using ProTranslate;
 
-namespace MouseLabAvaloniaDesktop.ViewModels.Worktop.Tools;
+namespace MouseLabAvaloniaDesktop.ViewModels.Worktop;
 
 public partial class MovementPropertiesViewModel : WorktopToolViewModel
 {
