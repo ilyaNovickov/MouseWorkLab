@@ -2,6 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:MouseLabAvaloniaDesktop.ViewModels.Worktop"
              xmlns:v="using:MouseLabAvaloniaDesktop.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="450"
              x:Class="MouseLabAvaloniaDesktop.Views.ConnectionPropertiesToolView"
              x:DataType="vm:ConnectionPropertiesViewModel">
     <UserControl.Styles>
@@ -10,6 +13,7 @@
             <Setter Property="Foreground" Value="White" />
         </Style>
     </UserControl.Styles>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
     <StackPanel Spacing="4">
         <v:ConnectionPropertiesView />
         <StackPanel Orientation="Horizontal"
@@ -23,4 +27,5 @@
                     Command="{Binding ResetCommand}" />
         </StackPanel>
     </StackPanel>
+    </ScrollViewer>
 </UserControl>
