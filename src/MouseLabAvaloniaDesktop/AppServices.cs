@@ -149,7 +149,10 @@ public class AppServices : IDisposable, IServiceProvider
         services.AddTransient<SettingsWindowViewModel>();
 
         services.AddTransient<WorktopViewModel>();
+        services.AddTransient<NodeListViewModel>();
+        services.AddTransient<ConnectionListViewModel>();
         services.AddTransient<NodePropertiesViewModel>();
+        services.AddTransient<MovementPropertiesViewModel>();
         services.AddTransient<ConnectionPropertiesViewModel>();
         services.AddTransient<NodeViewModel>();
         services.AddTransient<ConnectionViewModel>();
