@@ -26,7 +26,7 @@ public partial class ConnectionPropertiesView : UserControl
             ConnectionPropertiesViewModel vm = new(translation, worktopViewModel);
             if (vm is not null)
             {
-                Design.SetDataContext(this, vm);
+                DesignDataContext.Set(this, vm);
 
 
                 worktopViewModel.SelectConnection(conn);

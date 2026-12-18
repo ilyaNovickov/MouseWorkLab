@@ -16,7 +16,7 @@ public partial class MouseSettingsView : UserControl
         {
             var vm = AppServices.Instance.GetRequiredService<MouseViewModel>();
             if (vm is not null)
-                Design.SetDataContext(this, vm);
+                DesignDataContext.Set(this, vm);
         }
 #endif
     }

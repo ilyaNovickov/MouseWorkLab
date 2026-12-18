@@ -14,7 +14,7 @@ public partial class MouseView : UserControl
         if (Design.IsDesignMode)
         {
             var vm = AppServices.Instance.GetRequiredService<MouseViewModel>();
-            Design.SetDataContext(this, vm);
+            DesignDataContext.Set(this, vm);
         }
 #endif
     }

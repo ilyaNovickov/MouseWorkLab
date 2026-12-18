@@ -25,7 +25,7 @@ public partial class NodeListView : UserControl
             worktop.SelectNode(worktop.Nodes.First());
 
             var vm = new NodeListViewModel(translation, worktop);
-            Design.SetDataContext(this, vm);
+            DesignDataContext.Set(this, vm);
         }
 #endif
     }

@@ -597,6 +597,7 @@ namespace MouseLabAvaloniaDesktop.ViewModels.Worktop
             if (disposing)
             {
                 _modelingEnv.WorktopModelChanged -= ModelingEnv_WorktopModelChanged;
+                _modelingSettings.PropertyChanged -= _modelingSettings_PropertyChanged;
                 foreach (ConnectionKindOption option in connectionKindOptions)
                     option.Dispose();
             }

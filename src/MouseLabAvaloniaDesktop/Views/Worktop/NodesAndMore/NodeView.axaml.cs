@@ -16,7 +16,7 @@ public partial class NodeView : UserControl
         {
             var vm = AppServices.Instance.GetRequiredService<NodeViewModel>();
             if (vm is not null)
-                Design.SetDataContext(this, vm);
+                DesignDataContext.Set(this, vm);
         }
 #endif
     }

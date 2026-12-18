@@ -17,7 +17,7 @@ public partial class SettingsWindow : Window
         {
             var vm = AppServices.Instance.GetRequiredService<SettingsWindowViewModel>();
             if (vm is not null)
-                Design.SetDataContext(this, vm);
+                DesignDataContext.Set(this, vm);
         }
 #endif
     }

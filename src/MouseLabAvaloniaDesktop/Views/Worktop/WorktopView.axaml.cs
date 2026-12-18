@@ -22,7 +22,7 @@ namespace MouseLabAvaloniaDesktop.Views
             {
                 var vm = AppServices.Instance.GetRequiredService<WorktopViewModel>();
                 if (vm is not null)
-                    Design.SetDataContext(this, vm);
+                    DesignDataContext.Set(this, vm);
             }
             else
 #endif

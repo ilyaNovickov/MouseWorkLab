@@ -15,7 +15,7 @@ public partial class MainWindow : Window
         {
             var vm = AppServices.Instance.GetRequiredService<MainViewModel>();
             if (vm is not null)
-                Design.SetDataContext(this, vm);
+                DesignDataContext.Set(this, vm);
         }
 #endif
     }

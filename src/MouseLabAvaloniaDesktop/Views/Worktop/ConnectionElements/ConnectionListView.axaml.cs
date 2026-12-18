@@ -25,7 +25,7 @@ public partial class ConnectionListView : UserControl
             worktop.SelectConnection(worktop.Connections.First());
 
             var vm = new ConnectionListViewModel(translation, worktop);
-            Design.SetDataContext(this, vm);
+            DesignDataContext.Set(this, vm);
         }
 #endif
     }

@@ -37,7 +37,7 @@ public partial class MovementSettingsView : UserControl
             worktop.AddMovementAction(node, action);
 
             var vm = new MovementPropertiesViewModel(translation, worktop);
-            Design.SetDataContext(this, vm);
+            DesignDataContext.Set(this, vm);
         }
 #endif
     }

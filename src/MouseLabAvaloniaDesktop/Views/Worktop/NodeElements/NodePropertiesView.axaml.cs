@@ -25,7 +25,7 @@ public partial class NodePropertiesView : UserControl
             worktop.SelectNode(worktop.Nodes.First());
 
             var vm = new NodePropertiesViewModel(translation, worktop);
-            Design.SetDataContext(this, vm);
+            DesignDataContext.Set(this, vm);
         }
 #endif
     }

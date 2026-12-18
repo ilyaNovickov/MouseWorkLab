@@ -16,7 +16,7 @@ public partial class AppearanceSettingsView : UserControl
         {
             var vm = AppServices.Instance.GetRequiredService<AppearanceSettingsViewModel>();
             if (vm is not null)
-                Design.SetDataContext(this, vm);
+                DesignDataContext.Set(this, vm);
         }
 #endif
     }

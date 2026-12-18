@@ -27,7 +27,7 @@ public partial class ConnectionView : UserControl
             vm.Control1 = new PointD(200, 100);
             vm.Control1 = new PointD(300, 200);
             if (vm is not null)
-                Design.SetDataContext(this, vm);
+                DesignDataContext.Set(this, vm);
         }
 #endif
     }

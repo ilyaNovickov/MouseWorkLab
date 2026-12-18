@@ -138,5 +138,6 @@ The app is `WinExe`; verify behaviour by running it or via VM unit tests.
 - StaticViewLocator: keep `GenerateRuntimeTypeFallbackMethods=false`.
 - Source comments are written in Russian. Follow each file's namespace style
   (file-scoped vs block-scoped); do not "fix" unrelated style.
-- Design-time VMs are set in code-behind with `Design.SetDataContext`; never put
-  a VM in `<Design.DataContext>` in XAML.
+- Design-time VMs are set in code-behind with `DesignDataContext.Set(this, vm)`
+  (Debug-only wrapper around `Design.SetDataContext` that disposes `IDisposable`
+  VMs on `Unloaded`); never put a VM in `<Design.DataContext>` in XAML.
