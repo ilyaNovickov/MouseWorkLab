@@ -10,6 +10,7 @@
             <Setter Property="Foreground" Value="White" />
         </Style>
     </UserControl.Styles>
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
     <StackPanel Spacing="4">
         <v:NodePropertiesView />
         <StackPanel Orientation="Horizontal"
@@ -23,4 +24,5 @@
                     Command="{Binding ResetCommand}" />
         </StackPanel>
     </StackPanel>
+    </ScrollViewer>
 </UserControl>
